@@ -298,6 +298,7 @@
       line-height: 1.4;
       word-wrap: break-word;
       cursor: pointer;
+      touch-action: pan-y;
     }
     .me .bubble { background: var(--me-bg); border-bottom-right-radius: 4px; }
     .partner .bubble { background: var(--partner-bg); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
@@ -669,11 +670,33 @@
       typingEl.textContent = isTyping ? "Stranger is typing..." : "";
     });
 
-    socket.on("partner_disconnected", () => {
+    // Stranger Left / Disconnected with inline Next button
+    socket.on("partner_disconnected", (data) => {
       isConnectedToPartner = false;
       typingEl.textContent = "";
-      statusBar.textContent = "Stranger has disconnected.";
-      addSysMsg("Stranger disconnected. Press Find to chat with someone new.");
+
+      const reason = data && data.reason ? data.reason : "disconnected";
+      if (reason === "left") {
+        statusBar.textContent = "Stranger left the chat.";
+        addSysMsg("👋 Stranger left the chat.", true);
+      } else {
+        statusBar.textContent = "Stranger disconnected.";
+        addSysMsg("⚠️ Stranger disconnected (internet lost or closed the site).", true);
+      }
+
+      const nextWrap = document.createElement("div");
+      nextWrap.style.textAlign = "center";
+      nextWrap.style.margin = "12px 0";
+
+      const inlineNextBtn = document.createElement("button");
+      inlineNextBtn.textContent = "🔍 Find Next Stranger";
+      inlineNextBtn.style.cssText = "background:#22c55e; color:#0f172a; border:none; padding:10px 20px; border-radius:999px; font-weight:700; font-size:0.9rem; cursor:pointer; box-shadow:0 4px 12px rgba(34,197,94,0.3);";
+      inlineNextBtn.onclick = () => findPartner();
+
+      nextWrap.appendChild(inlineNextBtn);
+      messagesDiv.appendChild(nextWrap);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
       msgInput.disabled = true;
       sendBtn.disabled = true;
       reportBtn.style.display = "none";
@@ -776,7 +799,7 @@
       const actions = document.createElement("div");
       actions.className = "msg-actions";
 
-      ["❤️", "😂", "👍", "😮"].forEach(emoji => {
+      ["❤️", "😂", "😢", "😮", "👍", "😡"].forEach(emoji => {
         const btn = document.createElement("button");
         btn.textContent = emoji;
         btn.onclick = (e) => {
@@ -812,6 +835,34 @@
         });
         row.classList.toggle("show-actions");
       };
+
+      // Swipe to Reply (মোবাইলে ডানদিকে টান দিলে রিপ্লাই সিলেক্ট হবে)
+      let startX = 0;
+      let currentX = 0;
+      bubble.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX;
+      }, { passive: true });
+
+      bubble.addEventListener("touchmove", (e) => {
+        currentX = e.touches[0].clientX - startX;
+        if (currentX > 0 && currentX < 65) {
+          bubble.style.transform = `translateX(${currentX}px)`;
+        }
+      }, { passive: true });
+
+      bubble.addEventListener("touchend", () => {
+        bubble.style.transition = "transform 0.2s";
+        bubble.style.transform = "translateX(0px)";
+        setTimeout(() => bubble.style.transition = "", 200);
+
+        if (currentX > 45) {
+          replyTo = msg.text.slice(0, 60);
+          document.getElementById("reply-text").textContent = "Replying to: " + replyTo;
+          document.getElementById("reply-preview").style.display = "flex";
+          msgInput.focus();
+        }
+        currentX = 0;
+      });
 
       row.appendChild(bubble);
       row.appendChild(actions);
