@@ -436,6 +436,45 @@
     .modal-btns { display: flex; gap: 10px; }
     .btn-cancel { flex: 1; background: #1e293b; color: var(--text); border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
     .btn-submit { flex: 1; background: var(--danger); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+    /* Full-Screen Ban Overlay */
+    #ban-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.96);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 9999;
+    }
+    #ban-overlay.active { display: flex; }
+    .ban-card {
+      background: #1a1019;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 20px;
+      padding: 30px 24px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 12px 40px rgba(239, 68, 68, 0.25);
+    }
+    .ban-card h2 { color: #f87171; font-size: 1.5rem; margin-bottom: 10px; }
+    .ban-card p { color: #cbd5e1; font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px; }
+    #ban-timer {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: #ef4444;
+      letter-spacing: 2px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 12px 20px;
+      border-radius: 14px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -532,6 +571,16 @@
     </div>
   </div>
 
+  <!-- Ban Countdown Overlay -->
+  <div id="ban-overlay">
+    <div class="ban-card">
+      <h2>🚫 Temporarily Banned</h2>
+      <p>You have been banned for <strong>1 hour</strong> due to repeated violations of our Community Rules (sharing links, emails, or phone numbers).</p>
+      <div id="ban-timer">59:59</div>
+      <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0;">You can enter again when the timer reaches 00:00.</p>
+    </div>
+  </div>
+
   <script>
     const SOCKET_URL = "https://anonglobe-backend.onrender.com";
 
@@ -542,6 +591,7 @@
     let typingTimeout = null;
     let soundEnabled = true;
     let captchaSum = 0;
+    let banInterval = null;
 
     // Captcha generator
     function generateCaptcha() {
@@ -575,7 +625,7 @@
       })
       .catch(() => {});
 
-    // Connect socket immediately so online count shows live on landing page
+    // Connect socket immediately
     const connBanner = document.getElementById("conn-banner");
     const socket = io(SOCKET_URL);
 
@@ -595,6 +645,50 @@
     const nextBtn = document.getElementById("next-btn");
     const reportBtn = document.getElementById("open-report-btn");
     const typingEl = document.getElementById("typing-indicator");
+
+    // Full-Screen Ban Countdown Logic
+    function showBanOverlay(untilTimestamp) {
+      localStorage.setItem("anonglobe_ban_until", untilTimestamp);
+      isConnectedToPartner = false;
+      isSearching = false;
+      msgInput.disabled = true;
+      sendBtn.disabled = true;
+      nextBtn.disabled = true;
+      reportBtn.style.display = "none";
+
+      const overlay = document.getElementById("ban-overlay");
+      const timerEl = document.getElementById("ban-timer");
+      overlay.classList.add("active");
+
+      clearInterval(banInterval);
+
+      function updateTimer() {
+        const remaining = Math.max(0, untilTimestamp - Date.now());
+        if (remaining <= 0) {
+          clearInterval(banInterval);
+          localStorage.removeItem("anonglobe_ban_until");
+          overlay.classList.remove("active");
+          nextBtn.disabled = false;
+          statusBar.textContent = "Your ban has expired. Press Find to chat.";
+          return;
+        }
+        const totalSecs = Math.floor(remaining / 1000);
+        const mins = String(Math.floor(totalSecs / 60)).padStart(2, "0");
+        const secs = String(totalSecs % 60).padStart(2, "0");
+        timerEl.textContent = `${mins}:${secs}`;
+      }
+
+      updateTimer();
+      banInterval = setInterval(updateTimer, 1000);
+    }
+
+    // পেজ লোড হওয়ার সাথে সাথেই আগে থেকে ব্যান আছে কি না চেক করা
+    const savedBanUntil = parseInt(localStorage.getItem("anonglobe_ban_until"), 10);
+    if (savedBanUntil && Date.now() < savedBanUntil) {
+      showBanOverlay(savedBanUntil);
+    } else {
+      localStorage.removeItem("anonglobe_ban_until");
+    }
 
     // Start Chatting
     document.getElementById("start-btn").addEventListener("click", () => {
@@ -707,14 +801,7 @@
     socket.on("warning", ({ message }) => addSysMsg(message, true));
 
     socket.on("banned", ({ until }) => {
-      isConnectedToPartner = false;
-      msgInput.disabled = true;
-      sendBtn.disabled = true;
-      nextBtn.disabled = true;
-      reportBtn.style.display = "none";
-      const mins = Math.max(1, Math.ceil((until - Date.now()) / 60000));
-      statusBar.textContent = "You are temporarily banned.";
-      addSysMsg(`You have been banned for ~${mins} minutes due to repeated violations.`, true);
+      showBanOverlay(until);
     });
 
     function findPartner() {
@@ -836,7 +923,7 @@
         row.classList.toggle("show-actions");
       };
 
-      // Swipe to Reply (মোবাইলে ডানদিকে টান দিলে রিপ্লাই সিলেক্ট হবে)
+      // Swipe to Reply
       let startX = 0;
       let currentX = 0;
       bubble.addEventListener("touchstart", (e) => {
