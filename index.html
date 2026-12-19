@@ -8,35 +8,60 @@
   <style>
     :root {
       --bg: #070b14;
+      --bg-grad: radial-gradient(circle at top center, #131c38 0%, #070b14 55%);
       --surface: #0f1626;
+      --surface-header: rgba(15, 22, 38, 0.85);
+      --surface-status: rgba(15, 22, 38, 0.75);
       --surface-card: #121a2d;
+      --input-bg: #0a101f;
       --border: #1e2a45;
       --accent-blue: #4f7cff;
       --accent-teal: #2dd4bf;
       --text: #f8fafc;
+      --text-soft: #cbd5e1;
       --muted: #94a3b8;
       --danger: #ef4444;
       --success: #22c55e;
       --me-bg: #2563eb;
       --partner-bg: #1e293b;
+      --sys-bg: rgba(30, 42, 69, 0.6);
+    }
+
+    /* Day / Light Mode */
+    body.light-mode {
+      --bg: #f1f5f9;
+      --bg-grad: radial-gradient(circle at top center, #e0e7ff 0%, #f1f5f9 60%);
+      --surface: #ffffff;
+      --surface-header: rgba(255, 255, 255, 0.9);
+      --surface-status: rgba(248, 250, 252, 0.95);
+      --surface-card: #ffffff;
+      --input-bg: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-soft: #334155;
+      --muted: #64748b;
+      --me-bg: #2563eb;
+      --partner-bg: #e2e8f0;
+      --sys-bg: rgba(203, 213, 225, 0.65);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 
     body {
-      background: radial-gradient(circle at top center, #131c38 0%, var(--bg) 55%);
+      background: var(--bg-grad);
       color: var(--text);
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     /* Header */
     header {
-      background: rgba(15, 22, 38, 0.85);
+      background: var(--surface-header);
       backdrop-filter: blur(10px);
-      padding: 12px 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -46,39 +71,40 @@
 
     .brand-wrap { display: flex; align-items: center; gap: 10px; }
     .logo-box {
-      width: 40px; height: 40px;
+      width: 38px; height: 38px;
       border-radius: 12px;
       background: linear-gradient(135deg, #3b82f6, #6366f1);
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem;
-      box-shadow: 0 0 15px rgba(79, 124, 255, 0.45);
+      font-size: 1.25rem;
+      box-shadow: 0 0 14px rgba(79, 124, 255, 0.4);
     }
-    .brand-text h1 { font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
-    .brand-text span { font-size: 0.78rem; color: var(--muted); }
+    .brand-text h1 { font-size: 1rem; font-weight: 800; line-height: 1.1; }
+    .brand-text span { font-size: 0.76rem; color: var(--muted); }
 
-    .header-right { display: flex; align-items: center; gap: 6px; }
+    .header-right { display: flex; align-items: center; gap: 5px; }
     .online-pill {
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.25);
-      color: #4ade80;
-      padding: 6px 10px;
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #16a34a;
+      padding: 5px 9px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
     }
-    .dot { width: 7px; height: 7px; background: #22c55e; border-radius: 50%; animation: pulse 1.5s infinite; }
+    body:not(.light-mode) .online-pill { color: #4ade80; }
+    .dot { width: 6px; height: 6px; background: #22c55e; border-radius: 50%; animation: pulse 1.5s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
     .icon-btn {
-      width: 34px; height: 34px;
+      width: 32px; height: 32px;
       border-radius: 10px;
       background: var(--surface-card);
       border: 1px solid var(--border);
       color: var(--text);
       display: flex; align-items: center; justify-content: center;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       position: relative;
     }
     .friend-badge {
@@ -86,20 +112,20 @@
       top: -4px; right: -4px;
       background: var(--accent-teal);
       color: #052e16;
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: 800;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 999px;
       display: none;
     }
     .btn-report {
       background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
+      color: #ef4444;
       border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 6px 10px;
+      padding: 5px 8px;
       border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       cursor: pointer;
       display: none;
     }
@@ -119,14 +145,15 @@
       display: none;
       width: 100%;
       max-width: 420px;
-      background: rgba(245, 158, 11, 0.12);
+      background: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fbbf24;
+      color: #d97706;
       padding: 9px 14px;
       border-radius: 12px;
       font-size: 0.82rem;
       margin-bottom: 18px;
     }
+    body:not(.light-mode) .conn-banner { color: #fbbf24; }
     .conn-banner.show { display: block; }
 
     .hero-title {
@@ -138,7 +165,7 @@
       letter-spacing: -0.5px;
     }
     .hero-title .gradient {
-      background: linear-gradient(90deg, #60a5fa, #2dd4bf);
+      background: linear-gradient(90deg, #3b82f6, #14b8a6);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -160,7 +187,7 @@
       width: 100%;
       max-width: 420px;
       text-align: left;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
     }
 
     .rules-title {
@@ -168,7 +195,7 @@
       font-size: 0.82rem;
       font-weight: 700;
       letter-spacing: 0.8px;
-      color: #e2e8f0;
+      color: var(--text);
       margin-bottom: 14px;
       text-transform: uppercase;
     }
@@ -183,7 +210,7 @@
       position: relative;
       padding-left: 16px;
       font-size: 0.86rem;
-      color: #cbd5e1;
+      color: var(--text-soft);
       margin-bottom: 9px;
       line-height: 1.4;
     }
@@ -191,7 +218,7 @@
       content: "•";
       position: absolute;
       left: 0;
-      color: #60a5fa;
+      color: #3b82f6;
       font-weight: bold;
     }
 
@@ -200,7 +227,7 @@
       align-items: flex-start;
       gap: 10px;
       font-size: 0.86rem;
-      color: #cbd5e1;
+      color: var(--text-soft);
       margin-bottom: 12px;
       cursor: pointer;
       line-height: 1.35;
@@ -214,7 +241,7 @@
 
     /* Captcha Box */
     .captcha-box {
-      background: #0a101f;
+      background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -230,7 +257,7 @@
       width: 68px;
       padding: 8px;
       border-radius: 8px;
-      border: 1px solid #334155;
+      border: 1px solid var(--border);
       background: var(--surface-card);
       color: var(--text);
       text-align: center;
@@ -259,7 +286,7 @@
     .btn-start:active { transform: scale(0.98); }
 
     #gate-error {
-      color: #f87171;
+      color: #ef4444;
       font-size: 0.84rem;
       text-align: center;
       margin-top: 10px;
@@ -269,7 +296,7 @@
     /* Chat Screen */
     #chat-screen { overflow: hidden; }
     #status-bar {
-      background: rgba(15, 22, 38, 0.75);
+      background: var(--surface-status);
       padding: 8px 16px;
       font-size: 0.84rem;
       color: var(--muted);
@@ -291,63 +318,37 @@
       text-align: center;
       font-size: 0.8rem;
       color: var(--muted);
-      background: rgba(30, 42, 69, 0.6);
+      background: var(--sys-bg);
       padding: 6px 12px;
       border-radius: 999px;
       align-self: center;
       max-width: 90%;
     }
-    .sys-msg.warn { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
-    .sys-msg.away { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
-    .sys-msg.back { background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .sys-msg.warn { background: rgba(239, 68, 68, 0.16); color: #ef4444; border: 1px solid rgba(239,68,68,0.4); }
+    .sys-msg.away { background: rgba(245, 158, 11, 0.16); color: #d97706; border: 1px solid rgba(245,158,11,0.35); }
+    .sys-msg.back { background: rgba(34, 197, 94, 0.15); color: #16a34a; border: 1px solid rgba(34,197,94,0.35); }
+    body:not(.light-mode) .sys-msg.warn { color: #fca5a5; }
+    body:not(.light-mode) .sys-msg.away { color: #fcd34d; }
+    body:not(.light-mode) .sys-msg.back { color: #86efac; }
 
     /* Not Strangers Anymore Card */
     .friend-offer-card {
       display: none;
-      background: rgba(15, 22, 38, 0.96);
-      border: 1px solid rgba(45, 212, 191, 0.45);
+      background: var(--surface-card);
+      border: 1px solid rgba(45, 212, 191, 0.55);
       border-radius: 16px;
       padding: 12px 14px;
       margin: 6px 12px;
       text-align: center;
       flex-shrink: 0;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
     }
     .friend-offer-card.show { display: block; }
-    .friend-offer-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #f8fafc;
-      margin-bottom: 10px;
-    }
-    .friend-offer-btns {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-    }
-    .btn-stay-touch {
-      flex: 1;
-      background: #10b981;
-      color: #052e16;
-      border: none;
-      padding: 9px 12px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
+    .friend-offer-title { font-size: 0.9rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .friend-offer-btns { display: flex; gap: 8px; justify-content: center; }
+    .btn-stay-touch { flex: 1; background: #10b981; color: #052e16; border: none; padding: 9px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .btn-stay-touch:disabled { opacity: 0.6; cursor: default; }
-    .btn-no-thanks {
-      flex: 1;
-      background: #1e293b;
-      color: #cbd5e1;
-      border: 1px solid #334155;
-      padding: 9px 12px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
+    .btn-no-thanks { flex: 1; background: var(--input-bg); color: var(--text-soft); border: 1px solid var(--border); padding: 9px 12px; border-radius: 999px; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
 
     .msg-row { display: flex; flex-direction: column; max-width: 82%; position: relative; }
     .msg-row.me { align-self: flex-end; align-items: flex-end; }
@@ -362,13 +363,13 @@
       cursor: pointer;
       touch-action: pan-y;
     }
-    .me .bubble { background: var(--me-bg); border-bottom-right-radius: 4px; }
-    .partner .bubble { background: var(--partner-bg); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
+    .me .bubble { background: var(--me-bg); color: #ffffff; border-bottom-right-radius: 4px; }
+    .partner .bubble { background: var(--partner-bg); color: var(--text); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
 
     .reply-quote {
       font-size: 0.75rem;
       opacity: 0.8;
-      border-left: 3px solid rgba(255,255,255,0.5);
+      border-left: 3px solid rgba(148,163,184,0.7);
       padding-left: 6px;
       margin-bottom: 4px;
     }
@@ -441,7 +442,7 @@
 
     #msg-input {
       flex: 1;
-      background: #0a101f;
+      background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -467,7 +468,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.7);
       display: none;
       justify-content: center;
       align-items: center;
@@ -477,6 +478,7 @@
     .modal-overlay.active { display: flex; }
     .modal-card {
       background: var(--surface-card);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 22px;
@@ -487,7 +489,7 @@
     .modal-card p { color: var(--muted); font-size: 0.85rem; margin-bottom: 14px; }
     .modal-card select, .modal-card textarea, .modal-card input[type="text"] {
       width: 100%;
-      background: #0a101f;
+      background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -496,7 +498,7 @@
       font-size: 0.9rem;
     }
     .modal-btns { display: flex; gap: 10px; }
-    .btn-cancel { flex: 1; background: #1e293b; color: var(--text); border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
+    .btn-cancel { flex: 1; background: var(--input-bg); color: var(--text); border: 1px solid var(--border); padding: 10px; border-radius: 8px; cursor: pointer; }
     .btn-submit { flex: 1; background: var(--danger); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     .btn-save { flex: 1; background: #10b981; color: #052e16; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
 
@@ -506,7 +508,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #0a101f;
+      background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
@@ -516,7 +518,7 @@
     .friend-country { font-size: 0.76rem; color: var(--muted); }
     .friend-item-btns { display: flex; gap: 6px; }
     .btn-fchat { background: #10b981; color: #052e16; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .btn-fdel { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; }
+    .btn-fdel { background: rgba(239,68,68,0.18); color: #ef4444; border: 1px solid rgba(239,68,68,0.35); padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; }
 
     /* Exit Modal */
     #exit-modal .modal-card { text-align: center; }
@@ -528,6 +530,7 @@
       position: fixed;
       inset: 0;
       background: linear-gradient(180deg, #0b1615 0%, #070b14 100%);
+      color: #f8fafc;
       display: none;
       justify-content: center;
       align-items: flex-start;
@@ -579,6 +582,7 @@
     <div class="header-right">
       <div class="online-pill"><span class="dot"></span> <span id="online-count">0</span> online</div>
       <button class="icon-btn" id="open-friends-btn" title="Friends">👥<span class="friend-badge" id="friend-badge">0</span></button>
+      <button class="icon-btn" id="theme-btn" title="Toggle Day / Night Mode">🌙</button>
       <button class="icon-btn" id="sound-btn" title="Toggle sound">🔊</button>
       <button class="btn-report" id="open-report-btn">Report</button>
     </div>
@@ -754,7 +758,7 @@
   <script>
     const SOCKET_URL = "https://anonglobe-backend.onrender.com";
 
-    // স্থায়ী clientId যাতে পরে Friends লিস্ট থেকে আবার কানেক্ট করা যায়
+    // স্থায়ী clientId
     let clientId = localStorage.getItem("anonglobe_client_id");
     if (!clientId) {
       clientId = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
@@ -770,10 +774,82 @@
     let isSearching = false;
     let replyTo = null;
     let typingTimeout = null;
-    let soundEnabled = true;
+    let soundEnabled = localStorage.getItem("anonglobe_sound") !== "off";
     let captchaSum = 0;
     let banInterval = null;
     let currentBanId = "";
+
+    // Day / Night Mode Toggle
+    const themeBtn = document.getElementById("theme-btn");
+    function applyTheme(mode) {
+      if (mode === "light") {
+        document.body.classList.add("light-mode");
+        themeBtn.textContent = "☀️";
+      } else {
+        document.body.classList.remove("light-mode");
+        themeBtn.textContent = "🌙";
+      }
+      localStorage.setItem("anonglobe_theme", mode);
+    }
+    applyTheme(localStorage.getItem("anonglobe_theme") || "dark");
+    themeBtn.onclick = () => {
+      const next = document.body.classList.contains("light-mode") ? "dark" : "light";
+      applyTheme(next);
+    };
+
+    // Real Notification Sound (Web Audio API — no external mp3 needed)
+    let audioCtx = null;
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+    document.addEventListener("click", unlockAudio, { once: true });
+    document.addEventListener("touchstart", unlockAudio, { once: true });
+
+    function playSound(type = "message") {
+      if (!soundEnabled) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        const beep = (freq, start, dur, vol = 0.12) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + dur);
+        };
+
+        if (type === "match") {
+          beep(523.25, now, 0.14, 0.14);        // C5
+          beep(659.25, now + 0.12, 0.22, 0.14); // E5
+        } else {
+          beep(880, now, 0.13, 0.12);           // A5 soft ding
+        }
+      } catch {}
+    }
+
+    // Sound toggle button
+    const soundBtn = document.getElementById("sound-btn");
+    soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+    soundBtn.onclick = () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("anonglobe_sound", soundEnabled ? "on" : "off");
+      soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) playSound("message");
+    };
 
     // Local Friends Storage
     function getFriends() {
@@ -812,13 +888,6 @@
     }
     generateCaptcha();
     document.getElementById("refresh-captcha").onclick = generateCaptcha;
-
-    // Sound toggle
-    const soundBtn = document.getElementById("sound-btn");
-    soundBtn.onclick = () => {
-      soundEnabled = !soundEnabled;
-      soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
-    };
 
     // Connect socket
     const connBanner = document.getElementById("conn-banner");
@@ -936,6 +1005,7 @@
       btnStayTouch.textContent = "Stay in touch";
       btnNoThanks.style.display = "inline-block";
       friendOfferCard.classList.add("show");
+      playSound("message");
     });
 
     btnStayTouch.onclick = () => {
@@ -951,7 +1021,6 @@
     };
 
     socket.on("friend_declined_silent", () => {
-      // কাউকে "না" বলা হয়েছে জানানো হবে না, শুধু কার্ডটি লুকিয়ে ফেলা হবে
       friendOfferCard.classList.remove("show");
     });
 
@@ -963,6 +1032,7 @@
       document.getElementById("friend-nickname-input").value = "";
       document.getElementById("save-friend-modal").classList.add("active");
       addSysMsg("🎉 You are now friends! Social media links are allowed in friend chats, but phone numbers stay blocked.", "back");
+      playSound("match");
     });
 
     document.getElementById("save-friend-btn").onclick = () => {
@@ -1091,6 +1161,7 @@
 
     // Start Chatting
     document.getElementById("start-btn").addEventListener("click", () => {
+      unlockAudio();
       const ageOk = document.getElementById("age-check").checked;
       const rulesOk = document.getElementById("rules-check").checked;
       const ans = parseInt(document.getElementById("captcha-ans").value, 10);
@@ -1142,6 +1213,7 @@
         addSysMsg(`You are now chatting with someone from ${partnerCountryName}. Say hi!`);
       }
 
+      playSound("match");
       msgInput.disabled = false;
       sendBtn.disabled = false;
       reportBtn.style.display = "inline-block";
@@ -1196,6 +1268,7 @@
     socket.on("receive_message", msg => {
       typingEl.textContent = "";
       addMessage(msg, "partner");
+      playSound("message");
     });
 
     socket.on("receive_reaction", ({ id, emoji }) => {
