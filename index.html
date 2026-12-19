@@ -621,29 +621,59 @@
       soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
     };
 
-    // Detect country flag
-    fetch("https://ipapi.co/json/")
-      .then(r => r.json())
-      .then(d => {
-        if (d.country_code && d.country_name) {
-          const flag = d.country_code.toUpperCase().replace(/./g, c =>
-            String.fromCodePoint(127397 + c.charCodeAt())
-          );
-          userCountry = `${flag} ${d.country_name}`;
-          document.getElementById("user-location").textContent = `You: ${userCountry}`;
-        }
-      })
-      .catch(() => {});
-
     // Connect socket with clientId
     const connBanner = document.getElementById("conn-banner");
     const socket = io(SOCKET_URL, {
       auth: { clientId }
     });
 
+    // Detect country flag & full name (with fallback API)
+    function setCountryDisplay(code, name) {
+      if (!code) return;
+      const upperCode = code.toUpperCase();
+      const flag = upperCode.replace(/./g, c =>
+        String.fromCodePoint(127397 + c.charCodeAt())
+      );
+
+      let countryName = name;
+      if (!countryName) {
+        try {
+          const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+          countryName = regionNames.of(upperCode);
+        } catch {
+          countryName = upperCode;
+        }
+      }
+
+      userCountry = `${flag} ${countryName}`;
+      document.getElementById("user-location").textContent = `You: ${userCountry}`;
+      if (socket && socket.connected) {
+        socket.emit("sync_session", { clientId, country: userCountry });
+      }
+    }
+
+    fetch("https://ipwho.is/")
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.success && d.country_code) {
+          setCountryDisplay(d.country_code, d.country);
+        } else {
+          throw new Error("ipwho failed");
+        }
+      })
+      .catch(() => {
+        fetch("https://get.geojs.io/v1/ip/country.json")
+          .then(r => r.json())
+          .then(d => {
+            if (d && d.country) {
+              setCountryDisplay(d.country, d.name);
+            }
+          })
+          .catch(() => {});
+      });
+
     socket.on("connect", () => {
       connBanner.classList.remove("show");
-      // মিনিমাইজ করে ফিরলে সার্ভারকে আগের চ্যাট রিজিউম করতে বলা
       socket.emit("sync_session", { clientId, country: userCountry });
     });
 
@@ -761,7 +791,6 @@
       msgInput.focus();
     });
 
-    // রিজিউম হওয়ার পর UI ঠিক রাখা
     socket.on("session_resumed", ({ partnerCountry }) => {
       isConnectedToPartner = true;
       partnerCountryName = partnerCountry || partnerCountryName;
