@@ -575,7 +575,7 @@
   <div id="ban-overlay">
     <div class="ban-card">
       <h2>🚫 Temporarily Banned</h2>
-      <p>You have been banned for <strong>1 hour</strong> due to repeated violations of our Community Rules (sharing links, emails, or phone numbers).</p>
+      <p>You have been temporarily banned due to violations of our Community Rules.</p>
       <div id="ban-timer">59:59</div>
       <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0;">You can enter again when the timer reaches 00:00.</p>
     </div>
@@ -673,9 +673,10 @@
           return;
         }
         const totalSecs = Math.floor(remaining / 1000);
-        const mins = String(Math.floor(totalSecs / 60)).padStart(2, "0");
+        const hours = Math.floor(totalSecs / 3600);
+        const mins = String(Math.floor((totalSecs % 3600) / 60)).padStart(2, "0");
         const secs = String(totalSecs % 60).padStart(2, "0");
-        timerEl.textContent = `${mins}:${secs}`;
+        timerEl.textContent = hours > 0 ? `${hours}:${mins}:${secs}` : `${mins}:${secs}`;
       }
 
       updateTimer();
@@ -802,6 +803,20 @@
 
     socket.on("banned", ({ until }) => {
       showBanOverlay(until);
+    });
+
+    // অন্য অ্যাপ থেকে ফিরে এলে বা নেট পুনরায় কানেক্ট হলে ঘোস্ট চ্যাট বন্ধ করা
+    socket.on("reconnect", () => {
+      if (isConnectedToPartner) {
+        isConnectedToPartner = false;
+        statusBar.textContent = "Connection lost. Press Find to chat again.";
+        addSysMsg("⚠️ Connection was lost while you were away. Please press Find Next Stranger.", true);
+        msgInput.disabled = true;
+        sendBtn.disabled = true;
+        reportBtn.style.display = "none";
+        nextBtn.textContent = "Find";
+        nextBtn.classList.add("find");
+      }
     });
 
     function findPartner() {
