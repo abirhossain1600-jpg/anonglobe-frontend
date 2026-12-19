@@ -286,6 +286,8 @@
       max-width: 90%;
     }
     .sys-msg.warn { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .sys-msg.away { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .sys-msg.back { background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
 
     .msg-row { display: flex; flex-direction: column; max-width: 82%; position: relative; }
     .msg-row.me { align-self: flex-end; align-items: flex-end; }
@@ -584,7 +586,15 @@
   <script>
     const SOCKET_URL = "https://anonglobe-backend.onrender.com";
 
+    // প্রতিটি ট্যাবের জন্য ইউনিক সেশন আইডি (যাতে মিনিমাইজ করে ফিরলে চ্যাট না কাটে)
+    let clientId = sessionStorage.getItem("anonglobe_client_id");
+    if (!clientId) {
+      clientId = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
+      sessionStorage.setItem("anonglobe_client_id", clientId);
+    }
+
     let userCountry = "Global 🌍";
+    let partnerCountryName = "Global 🌍";
     let isConnectedToPartner = false;
     let isSearching = false;
     let replyTo = null;
@@ -625,11 +635,18 @@
       })
       .catch(() => {});
 
-    // Connect socket immediately
+    // Connect socket with clientId
     const connBanner = document.getElementById("conn-banner");
-    const socket = io(SOCKET_URL);
+    const socket = io(SOCKET_URL, {
+      auth: { clientId }
+    });
 
-    socket.on("connect", () => connBanner.classList.remove("show"));
+    socket.on("connect", () => {
+      connBanner.classList.remove("show");
+      // মিনিমাইজ করে ফিরলে সার্ভারকে আগের চ্যাট রিজিউম করতে বলা
+      socket.emit("sync_session", { clientId, country: userCountry });
+    });
+
     socket.on("disconnect", () => connBanner.classList.add("show"));
     socket.on("online_count", count => {
       document.getElementById("online-count").textContent = count;
@@ -683,7 +700,6 @@
       banInterval = setInterval(updateTimer, 1000);
     }
 
-    // পেজ লোড হওয়ার সাথে সাথেই আগে থেকে ব্যান আছে কি না চেক করা
     const savedBanUntil = parseInt(localStorage.getItem("anonglobe_ban_until"), 10);
     if (savedBanUntil && Date.now() < savedBanUntil) {
       showBanOverlay(savedBanUntil);
@@ -732,16 +748,65 @@
     socket.on("matched", ({ partnerCountry }) => {
       isSearching = false;
       isConnectedToPartner = true;
+      partnerCountryName = partnerCountry || "Global 🌍";
       messagesDiv.innerHTML = "";
       typingEl.textContent = "";
-      statusBar.textContent = `Connected with stranger from ${partnerCountry}`;
-      addSysMsg(`You are now chatting with someone from ${partnerCountry}. Say hi!`);
+      statusBar.textContent = `Connected with stranger from ${partnerCountryName}`;
+      addSysMsg(`You are now chatting with someone from ${partnerCountryName}. Say hi!`);
       msgInput.disabled = false;
       sendBtn.disabled = false;
       reportBtn.style.display = "inline-block";
       nextBtn.textContent = "Next";
       nextBtn.classList.remove("find");
       msgInput.focus();
+    });
+
+    // রিজিউম হওয়ার পর UI ঠিক রাখা
+    socket.on("session_resumed", ({ partnerCountry }) => {
+      isConnectedToPartner = true;
+      partnerCountryName = partnerCountry || partnerCountryName;
+      statusBar.textContent = `Connected with stranger from ${partnerCountryName}`;
+      msgInput.disabled = false;
+      sendBtn.disabled = false;
+      reportBtn.style.display = "inline-block";
+      nextBtn.textContent = "Next";
+      nextBtn.classList.remove("find");
+    });
+
+    socket.on("session_expired", () => {
+      if (isConnectedToPartner) {
+        isConnectedToPartner = false;
+        typingEl.textContent = "";
+        statusBar.textContent = "Chat ended while you were away.";
+        addSysMsg("👋 Stranger left or chat timed out while you were away.", "warn");
+        showInlineNextBtn();
+        msgInput.disabled = true;
+        sendBtn.disabled = true;
+        reportBtn.style.display = "none";
+        nextBtn.textContent = "Find";
+        nextBtn.classList.add("find");
+      }
+    });
+
+    // মিনিমাইজ করলে বা অন্য অ্যাপে গেলে সার্ভারকে জানানো
+    document.addEventListener("visibilitychange", () => {
+      if (!isConnectedToPartner) return;
+      if (document.hidden) {
+        socket.emit("user_away");
+      } else {
+        socket.emit("user_back");
+      }
+    });
+
+    socket.on("partner_away", () => {
+      statusBar.textContent = "⏳ Stranger is away / busy...";
+      typingEl.textContent = "";
+      addSysMsg("⏳ Stranger is away / busy right now. Waiting 45s for them to return...", "away");
+    });
+
+    socket.on("partner_back", () => {
+      statusBar.textContent = `Connected with stranger from ${partnerCountryName}`;
+      addSysMsg("✅ Stranger is back!", "back");
     });
 
     socket.on("receive_message", msg => {
@@ -765,20 +830,7 @@
       typingEl.textContent = isTyping ? "Stranger is typing..." : "";
     });
 
-    // Stranger Left / Disconnected with inline Next button
-    socket.on("partner_disconnected", (data) => {
-      isConnectedToPartner = false;
-      typingEl.textContent = "";
-
-      const reason = data && data.reason ? data.reason : "disconnected";
-      if (reason === "left") {
-        statusBar.textContent = "Stranger left the chat.";
-        addSysMsg("👋 Stranger left the chat.", true);
-      } else {
-        statusBar.textContent = "Stranger disconnected.";
-        addSysMsg("⚠️ Stranger disconnected (internet lost or closed the site).", true);
-      }
-
+    function showInlineNextBtn() {
       const nextWrap = document.createElement("div");
       nextWrap.style.textAlign = "center";
       nextWrap.style.margin = "12px 0";
@@ -791,7 +843,22 @@
       nextWrap.appendChild(inlineNextBtn);
       messagesDiv.appendChild(nextWrap);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
 
+    socket.on("partner_disconnected", (data) => {
+      isConnectedToPartner = false;
+      typingEl.textContent = "";
+
+      const reason = data && data.reason ? data.reason : "disconnected";
+      if (reason === "left") {
+        statusBar.textContent = "Stranger left the chat.";
+        addSysMsg("👋 Stranger left the chat.", "warn");
+      } else {
+        statusBar.textContent = "Stranger disconnected.";
+        addSysMsg("⚠️ Stranger did not return in time and was disconnected.", "warn");
+      }
+
+      showInlineNextBtn();
       msgInput.disabled = true;
       sendBtn.disabled = true;
       reportBtn.style.display = "none";
@@ -799,24 +866,10 @@
       nextBtn.classList.add("find");
     });
 
-    socket.on("warning", ({ message }) => addSysMsg(message, true));
+    socket.on("warning", ({ message }) => addSysMsg(message, "warn"));
 
     socket.on("banned", ({ until }) => {
       showBanOverlay(until);
-    });
-
-    // অন্য অ্যাপ থেকে ফিরে এলে বা নেট পুনরায় কানেক্ট হলে ঘোস্ট চ্যাট বন্ধ করা
-    socket.on("reconnect", () => {
-      if (isConnectedToPartner) {
-        isConnectedToPartner = false;
-        statusBar.textContent = "Connection lost. Press Find to chat again.";
-        addSysMsg("⚠️ Connection was lost while you were away. Please press Find Next Stranger.", true);
-        msgInput.disabled = true;
-        sendBtn.disabled = true;
-        reportBtn.style.display = "none";
-        nextBtn.textContent = "Find";
-        nextBtn.classList.add("find");
-      }
     });
 
     function findPartner() {
@@ -871,9 +924,9 @@
       typingTimeout = setTimeout(() => socket.emit("typing", false), 1500);
     });
 
-    function addSysMsg(text, isWarn = false) {
+    function addSysMsg(text, type = "") {
       const div = document.createElement("div");
-      div.className = "sys-msg" + (isWarn ? " warn" : "");
+      div.className = "sys-msg" + (type ? " " + type : "");
       div.textContent = text;
       messagesDiv.appendChild(div);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
