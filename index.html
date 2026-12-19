@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AnonGlobe — Anonymous Random Chat</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --me-bg: #0284c7;
+      --partner-bg: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.15rem; }
+    .brand span { color: var(--accent); }
+
+    .header-right { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+    .online-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .btn-report {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* Screens */
+    .screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+    .screen.active { display: flex; }
+
+    /* Gate / Captcha Screen */
+    #gate-screen {
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .card {
+      background: var(--surface);
+      padding: 24px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 380px;
+      border: 1px solid #334155;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .card h2 { margin-bottom: 8px; font-size: 1.4rem; }
+    .card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; line-height: 1.4; }
+
+    .captcha-box {
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .captcha-box span { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+    .captcha-box input {
+      width: 90px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: var(--surface);
+      color: var(--text);
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: left;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    /* Chat Area */
+    #status-bar {
+      background: rgba(30, 41, 59, 0.7);
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sys-msg {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: rgba(51, 65, 85, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      align-self: center;
+      max-width: 90%;
+    }
+    .sys-msg.warn { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+
+    .msg-row { display: flex; flex-direction: column; max-width: 82%; position: relative; }
+    .msg-row.me { align-self: flex-end; align-items: flex-end; }
+    .msg-row.partner { align-self: flex-start; align-items: flex-start; }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+      position: relative;
+      cursor: pointer;
+    }
+    .me .bubble { background: var(--me-bg); border-bottom-right-radius: 4px; }
+    .partner .bubble { background: var(--partner-bg); border-bottom-left-radius: 4px; }
+
+    .reply-quote {
+      font-size: 0.75rem;
+      opacity: 0.8;
+      border-left: 3px solid rgba(255,255,255,0.5);
+      padding-left: 6px;
+      margin-bottom: 4px;
+    }
+
+    .msg-actions {
+      display: none;
+      gap: 6px;
+      margin-top: 4px;
+      background: var(--surface);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      font-size: 0.85rem;
+    }
+    .msg-row.show-actions .msg-actions { display: flex; }
+    .msg-actions button { background: none; border: none; color: var(--text); cursor: pointer; font-size: 0.9rem; }
+
+    .reaction-badge {
+      background: var(--surface);
+      border: 1px solid #475569;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.75rem;
+      margin-top: -6px;
+      z-index: 2;
+    }
+
+    #typing-indicator {
+      font-size: 0.8rem;
+      color: var(--accent);
+      padding: 0 16px 6px;
+      min-height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Reply Preview */
+    #reply-preview {
+      display: none;
+      background: var(--surface);
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid #334155;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #reply-preview button { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; }
+
+    /* Input Bar */
+    .input-bar {
+      background: var(--surface);
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      border-top: 1px solid #334155;
+      flex-shrink: 0;
+    }
+
+    .btn-next {
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-next.find { background: var(--success); }
+
+    #msg-input {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    #msg-input:disabled { opacity: 0.5; }
+
+    #send-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-overlay select, .modal-overlay textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .modal-btns { display: flex; gap: 10px; }
+    .btn-cancel { flex: 1; background: var(--surface-light); color: var(--text); border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
+    .btn-submit { flex: 1; background: var(--danger); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">🌐 <span>Anon</span>Globe</div>
+    <div class="header-right">
+      <div class="online-badge"><span class="dot"></span> <span id="online-count">1</span></div>
+      <button class="btn-report" id="open-report-btn">Report</button>
+    </div>
+  </header>
+
+  <!-- Gate / Verification Screen -->
+  <section id="gate-screen" class="screen active">
+    <div class="card">
+      <h2>Welcome to AnonGlobe</h2>
+      <p>100% anonymous random chat. No login, no history. Links, emails & phone numbers are strictly prohibited.</p>
+
+      <div class="captcha-box">
+        <span id="captcha-q">? + ? =</span>
+        <input type="number" id="captcha-ans" placeholder="Answer" />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="age-check" />
+        <span>I confirm that I am 18+ years old and agree to follow community rules.</span>
+      </label>
+
+      <button class="btn-primary" id="start-btn">Start Chatting</button>
+      <p id="gate-error" style="color:#f87171; margin-top:10px; margin-bottom:0; font-size:0.85rem;"></p>
+    </div>
+  </section>
+
+  <!-- Chat Screen -->
+  <section id="chat-screen" class="screen">
+    <div id="status-bar">Press "Find" to connect with a random stranger...</div>
+    <div id="messages"></div>
+    <div id="typing-indicator"></div>
+
+    <div id="reply-preview">
+      <span id="reply-text"></span>
+      <button id="cancel-reply">✕</button>
+    </div>
+
+    <div class="input-bar">
+      <button class="btn-next find" id="next-btn">Find</button>
+      <input type="text" id="msg-input" placeholder="Type a message..." disabled autocomplete="off" />
+      <button id="send-btn" disabled>Send</button>
+    </div>
+  </section>
+
+  <!-- Report Modal -->
+  <div class="modal-overlay" id="report-modal">
+    <div class="card">
+      <h2>Report User</h2>
+      <p>The last 15 messages will be sent privately to moderation for verification.</p>
+      <select id="report-reason">
+        <option value="Harassment / Abusive Language">Harassment / Abusive Language</option>
+        <option value="Spam / Scam">Spam / Scam</option>
+        <option value="Inappropriate / NSFW">Inappropriate / NSFW</option>
+        <option value="Underage User">Underage User</option>
+        <option value="Other">Other</option>
+      </select>
+      <textarea id="report-note" rows="3" placeholder="Optional details..."></textarea>
+      <div class="modal-btns">
+        <button class="btn-cancel" id="close-report-btn">Cancel</button>
+        <button class="btn-submit" id="submit-report-btn">Send Report</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === আপনার লাইভ Render ব্যাকএন্ড লিংক ===
+    const SOCKET_URL = "https://anonglobe-backend.onrender.com";
+
+    let socket = null;
+    let userCountry = "Unknown 🌍";
+    let isConnectedToPartner = false;
+    let isSearching = false;
+    let replyTo = null;
+    let typingTimeout = null;
+
+    // Captcha setup
+    const n1 = Math.floor(Math.random() * 10) + 1;
+    const n2 = Math.floor(Math.random() * 10) + 1;
+    const captchaSum = n1 + n2;
+    document.getElementById("captcha-q").textContent = `${n1} + ${n2} =`;
+
+    // Detect country flag
+    fetch("https://ipapi.co/json/")
+      .then(r => r.json())
+      .then(d => {
+        if (d.country_code && d.country_name) {
+          const flag = d.country_code.toUpperCase().replace(/./g, c =>
+            String.fromCodePoint(127397 + c.charCodeAt())
+          );
+          userCountry = `${flag} ${d.country_name}`;
+        }
+      })
+      .catch(() => {});
+
+    // Elements
+    const gateScreen = document.getElementById("gate-screen");
+    const chatScreen = document.getElementById("chat-screen");
+    const statusBar = document.getElementById("status-bar");
+    const messagesDiv = document.getElementById("messages");
+    const msgInput = document.getElementById("msg-input");
+    const sendBtn = document.getElementById("send-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const reportBtn = document.getElementById("open-report-btn");
+    const typingEl = document.getElementById("typing-indicator");
+
+    // Start Button
+    document.getElementById("start-btn").addEventListener("click", () => {
+      const ans = parseInt(document.getElementById("captcha-ans").value, 10);
+      const ageOk = document.getElementById("age-check").checked;
+      const errEl = document.getElementById("gate-error");
+
+      if (ans !== captchaSum) {
+        errEl.textContent = "Wrong math answer. Please try again.";
+        return;
+      }
+      if (!ageOk) {
+        errEl.textContent = "You must confirm you are 18+ to enter.";
+        return;
+      }
+
+      gateScreen.classList.remove("active");
+      chatScreen.classList.add("active");
+      initSocket();
+      findPartner();
+    });
+
+    function initSocket() {
+      socket = io(SOCKET_URL);
+
+      socket.on("online_count", count => {
+        document.getElementById("online-count").textContent = count;
+      });
+
+      socket.on("waiting", () => {
+        isSearching = true;
+        isConnectedToPartner = false;
+        statusBar.textContent = "Searching for a random stranger...";
+        msgInput.disabled = true;
+        sendBtn.disabled = true;
+        reportBtn.style.display = "none";
+        nextBtn.textContent = "Stop";
+        nextBtn.classList.remove("find");
+      });
+
+      socket.on("matched", ({ partnerCountry }) => {
+        isSearching = false;
+        isConnectedToPartner = true;
+        messagesDiv.innerHTML = "";
+        typingEl.textContent = "";
+        statusBar.textContent = `Connected with stranger from ${partnerCountry}`;
+        addSysMsg(`You are now chatting with someone from ${partnerCountry}. Say hi!`);
+        msgInput.disabled = false;
+        sendBtn.disabled = false;
+        reportBtn.style.display = "inline-block";
+        nextBtn.textContent = "Next";
+        nextBtn.classList.remove("find");
+        msgInput.focus();
+      });
+
+      socket.on("receive_message", msg => {
+        typingEl.textContent = "";
+        addMessage(msg, "partner");
+      });
+
+      socket.on("receive_reaction", ({ id, emoji }) => {
+        const row = document.querySelector(`[data-id="${id}"]`);
+        if (!row) return;
+        let badge = row.querySelector(".reaction-badge");
+        if (!badge) {
+          badge = document.createElement("div");
+          badge.className = "reaction-badge";
+          row.appendChild(badge);
+        }
+        badge.textContent = emoji;
+      });
+
+      socket.on("partner_typing", isTyping => {
+        typingEl.textContent = isTyping ? "Stranger is typing..." : "";
+      });
+
+      socket.on("partner_disconnected", () => {
+        isConnectedToPartner = false;
+        typingEl.textContent = "";
+        statusBar.textContent = "Stranger has disconnected.";
+        addSysMsg("Stranger disconnected. Press Find to chat with someone new.");
+        msgInput.disabled = true;
+        sendBtn.disabled = true;
+        reportBtn.style.display = "none";
+        nextBtn.textContent = "Find";
+        nextBtn.classList.add("find");
+      });
+
+      socket.on("warning", ({ message }) => {
+        addSysMsg(message, true);
+      });
+
+      socket.on("banned", ({ until }) => {
+        isConnectedToPartner = false;
+        msgInput.disabled = true;
+        sendBtn.disabled = true;
+        nextBtn.disabled = true;
+        reportBtn.style.display = "none";
+        const mins = Math.max(1, Math.ceil((until - Date.now()) / 60000));
+        statusBar.textContent = "You are temporarily banned.";
+        addSysMsg(`You have been banned for ~${mins} minutes due to repeated violations.`, true);
+      });
+    }
+
+    function findPartner() {
+      if (!socket) return;
+      messagesDiv.innerHTML = "";
+      socket.emit("find_partner", { country: userCountry });
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (!socket) return;
+      if (isConnectedToPartner || isSearching) {
+        socket.emit("leave_chat");
+        isConnectedToPartner = false;
+        isSearching = false;
+        typingEl.textContent = "";
+        statusBar.textContent = "Chat ended. Press Find to start a new chat.";
+        addSysMsg("You disconnected.");
+        msgInput.disabled = true;
+        sendBtn.disabled = true;
+        reportBtn.style.display = "none";
+        nextBtn.textContent = "Find";
+        nextBtn.classList.add("find");
+      } else {
+        findPartner();
+      }
+    });
+
+    function sendMessage() {
+      const text = msgInput.value.trim();
+      if (!text || !isConnectedToPartner) return;
+
+      const msg = {
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        text,
+        replyTo
+      };
+
+      socket.emit("send_message", msg);
+      addMessage(msg, "me");
+      msgInput.value = "";
+      clearReply();
+      socket.emit("typing", false);
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    msgInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    msgInput.addEventListener("input", () => {
+      if (!isConnectedToPartner) return;
+      socket.emit("typing", true);
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => socket.emit("typing", false), 1500);
+    });
+
+    function addSysMsg(text, isWarn = false) {
+      const div = document.createElement("div");
+      div.className = "sys-msg" + (isWarn ? " warn" : "");
+      div.textContent = text;
+      messagesDiv.appendChild(div);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function addMessage(msg, sender) {
+      const row = document.createElement("div");
+      row.className = `msg-row ${sender}`;
+      row.dataset.id = msg.id;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      if (msg.replyTo) {
+        const rq = document.createElement("div");
+        rq.className = "reply-quote";
+        rq.textContent = msg.replyTo;
+        bubble.appendChild(rq);
+      }
+
+      const textNode = document.createElement("div");
+      textNode.textContent = msg.text;
+      bubble.appendChild(textNode);
+
+      const actions = document.createElement("div");
+      actions.className = "msg-actions";
+
+      ["❤️", "😂", "👍", "😮"].forEach(emoji => {
+        const btn = document.createElement("button");
+        btn.textContent = emoji;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          socket.emit("react_message", { id: msg.id, emoji });
+          let badge = row.querySelector(".reaction-badge");
+          if (!badge) {
+            badge = document.createElement("div");
+            badge.className = "reaction-badge";
+            row.appendChild(badge);
+          }
+          badge.textContent = emoji;
+          row.classList.remove("show-actions");
+        };
+        actions.appendChild(btn);
+      });
+
+      const replyBtn = document.createElement("button");
+      replyBtn.textContent = "↩";
+      replyBtn.onclick = (e) => {
+        e.stopPropagation();
+        replyTo = msg.text.slice(0, 60);
+        document.getElementById("reply-text").textContent = "Replying to: " + replyTo;
+        document.getElementById("reply-preview").style.display = "flex";
+        row.classList.remove("show-actions");
+        msgInput.focus();
+      };
+      actions.appendChild(replyBtn);
+
+      bubble.onclick = () => {
+        document.querySelectorAll(".msg-row.show-actions").forEach(el => {
+          if (el !== row) el.classList.remove("show-actions");
+        });
+        row.classList.toggle("show-actions");
+      };
+
+      row.appendChild(bubble);
+      row.appendChild(actions);
+      messagesDiv.appendChild(row);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function clearReply() {
+      replyTo = null;
+      document.getElementById("reply-preview").style.display = "none";
+    }
+    document.getElementById("cancel-reply").onclick = clearReply;
+
+    // Report modal
+    const reportModal = document.getElementById("report-modal");
+    reportBtn.onclick = () => reportModal.classList.add("active");
+    document.getElementById("close-report-btn").onclick = () => reportModal.classList.remove("active");
+    document.getElementById("submit-report-btn").onclick = () => {
+      const reason = document.getElementById("report-reason").value;
+      const note = document.getElementById("report-note").value.trim();
+      socket.emit("report_user", { reason, note });
+      document.getElementById("report-note").value = "";
+      reportModal.classList.remove("active");
+      addSysMsg("Report sent to moderation. Thank you for keeping AnonGlobe safe.");
+    };
+  </script>
+</body>
+</html>
