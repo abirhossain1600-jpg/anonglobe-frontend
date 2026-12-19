@@ -355,7 +355,7 @@
     }
     #reply-preview button { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; }
 
-    /* Input Bar — extra bottom padding so Netlify badge never covers Send button */
+    /* Input Bar */
     .input-bar {
       background: var(--surface);
       padding: 10px 12px 65px 12px;
@@ -439,43 +439,213 @@
     .btn-cancel { flex: 1; background: #1e293b; color: var(--text); border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
     .btn-submit { flex: 1; background: var(--danger); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
 
-    /* Full-Screen Ban Overlay */
+    /* Full-Screen Ban Overlay (Pro Design) */
     #ban-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(7, 11, 20, 0.96);
-      backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, #0b1615 0%, #070b14 100%);
       display: none;
-      flex-direction: column;
       justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 24px;
+      align-items: flex-start;
+      padding: 24px 16px 40px;
+      overflow-y: auto;
       z-index: 9999;
     }
     #ban-overlay.active { display: flex; }
-    .ban-card {
-      background: #1a1019;
-      border: 1px solid rgba(239, 68, 68, 0.5);
-      border-radius: 20px;
-      padding: 30px 24px;
-      max-width: 360px;
+
+    .ban-container {
       width: 100%;
-      box-shadow: 0 12px 40px rgba(239, 68, 68, 0.25);
+      max-width: 400px;
+      text-align: center;
     }
-    .ban-card h2 { color: #f87171; font-size: 1.5rem; margin-bottom: 10px; }
-    .ban-card p { color: #cbd5e1; font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px; }
-    #ban-timer {
-      font-size: 2.6rem;
-      font-weight: 800;
-      color: #ef4444;
-      letter-spacing: 2px;
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 12px 20px;
-      border-radius: 14px;
+
+    .ban-heading {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      font-weight: 500;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .ban-reason-card {
+      background: rgba(45, 22, 26, 0.72);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+    .ban-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .ban-reason-title {
+      color: #f87171;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .ban-reason-desc {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(248, 113, 113, 0.25);
+    }
+    .ban-word-chip {
       display: inline-block;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
       margin-bottom: 12px;
+      word-break: break-word;
+    }
+    .ban-warning-note {
+      color: #fca5a5;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+
+    /* Countdown 4 Boxes */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cd-box {
+      background: rgba(15, 22, 38, 0.85);
+      border: 1px solid #26334d;
+      border-radius: 12px;
+      padding: 12px 4px;
+    }
+    .cd-num {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.1;
+    }
+    .cd-label {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      letter-spacing: 0.6px;
+      margin-top: 4px;
+    }
+    .ban-opens-text {
+      color: #94a3b8;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+    }
+
+    /* Ban ID Box */
+    .ban-id-card {
+      border: 1px dashed #334155;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      background: rgba(15, 22, 38, 0.45);
+    }
+    .ban-id-code {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #f8fafc;
+      margin: 4px 0 6px;
+    }
+    .ban-id-sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    /* Appeal Buttons & Form */
+    .btn-appeal-toggle {
+      width: 100%;
+      background: #10b981;
+      color: #052e16;
+      border: none;
+      padding: 13px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-rules-toggle {
+      width: 100%;
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    #appeal-section {
+      display: none;
+      text-align: left;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+    }
+    #appeal-section.show { display: block; }
+    #appeal-section label {
+      display: block;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+    #appeal-text {
+      width: 100%;
+      background: #0a101f;
+      border: 1.5px solid #10b981;
+      border-radius: 14px;
+      color: #f8fafc;
+      padding: 12px;
+      font-size: 0.9rem;
+      resize: vertical;
+      min-height: 95px;
+      outline: none;
+    }
+    .appeal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+    #appeal-count { font-size: 0.8rem; color: #94a3b8; }
+    .btn-send-appeal {
+      background: #10b981;
+      color: #052e16;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-send-appeal:disabled { opacity: 0.5; cursor: not-allowed; }
+    #appeal-status {
+      font-size: 0.84rem;
+      margin-top: 10px;
+      text-align: center;
+      color: #4ade80;
+    }
+
+    .ban-bottom-note {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 18px;
+      line-height: 1.45;
     }
   </style>
 </head>
@@ -573,20 +743,62 @@
     </div>
   </div>
 
-  <!-- Ban Countdown Overlay -->
+  <!-- Full-Screen Pro Ban Overlay -->
   <div id="ban-overlay">
-    <div class="ban-card">
-      <h2>🚫 Temporarily Banned</h2>
-      <p>You have been temporarily banned due to violations of our Community Rules.</p>
-      <div id="ban-timer">59:59</div>
-      <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0;">You can enter again when the timer reaches 00:00.</p>
+    <div class="ban-container">
+      <div class="ban-heading">This device was banned for breaking the community rules.</div>
+
+      <div class="ban-reason-card">
+        <div class="ban-label">WHY YOU WERE BANNED</div>
+        <div class="ban-reason-title" id="ban-reason-title">Rule Violation</div>
+        <div class="ban-reason-desc" id="ban-reason-desc">You kept sending forbidden messages after the warnings.</div>
+
+        <div id="ban-word-wrap" style="display:none;">
+          <div class="ban-label">WORDS / CONTENT THAT BROKE THE RULES</div>
+          <div class="ban-word-chip" id="ban-word-chip"></div>
+        </div>
+
+        <div class="ban-warning-note">Warning: if it happens again, the next ban is longer and can be forever.</div>
+      </div>
+
+      <div class="countdown-grid">
+        <div class="cd-box"><div class="cd-num" id="cd-days">00</div><div class="cd-label">DAYS</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-hours">00</div><div class="cd-label">HOURS</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-mins">00</div><div class="cd-label">MIN</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-secs">00</div><div class="cd-label">SEC</div></div>
+      </div>
+
+      <div class="ban-opens-text" id="ban-opens-text">Chat opens again soon</div>
+
+      <div class="ban-id-card">
+        <div class="ban-label">YOUR BAN ID</div>
+        <div class="ban-id-code" id="ban-id-code">B-XXXX-XXXX</div>
+        <div class="ban-id-sub">It is sent with your appeal automatically. No need to email us.</div>
+      </div>
+
+      <button class="btn-appeal-toggle" id="toggle-appeal-btn">Think this is a mistake? Appeal here</button>
+      <button class="btn-rules-toggle" id="ban-rules-btn">Read the community rules</button>
+
+      <div id="appeal-section">
+        <label for="appeal-text">Tell us why you think this ban is a mistake</label>
+        <textarea id="appeal-text" maxlength="1000" placeholder="What happened in the chat? Please be honest and polite."></textarea>
+        <div class="appeal-footer">
+          <span id="appeal-count">0 / 1000</span>
+          <button class="btn-send-appeal" id="send-appeal-btn">Send appeal</button>
+        </div>
+        <div id="appeal-status"></div>
+      </div>
+
+      <div class="ban-bottom-note">
+        We read every appeal. Your Ban ID is sent with it, nothing else about you.<br><br>
+        Everyone deserves a safe chat. Please be kind when you come back.
+      </div>
     </div>
   </div>
 
   <script>
     const SOCKET_URL = "https://anonglobe-backend.onrender.com";
 
-    // প্রতিটি ট্যাবের জন্য ইউনিক সেশন আইডি (যাতে মিনিমাইজ করে ফিরলে চ্যাট না কাটে)
     let clientId = sessionStorage.getItem("anonglobe_client_id");
     if (!clientId) {
       clientId = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
@@ -602,6 +814,7 @@
     let soundEnabled = true;
     let captchaSum = 0;
     let banInterval = null;
+    let currentBanId = "";
 
     // Captcha generator
     function generateCaptcha() {
@@ -623,9 +836,7 @@
 
     // Connect socket with clientId
     const connBanner = document.getElementById("conn-banner");
-    const socket = io(SOCKET_URL, {
-      auth: { clientId }
-    });
+    const socket = io(SOCKET_URL, { auth: { clientId } });
 
     // Detect country flag & full name (with fallback API)
     function setCountryDisplay(code, name) {
@@ -665,9 +876,7 @@
         fetch("https://get.geojs.io/v1/ip/country.json")
           .then(r => r.json())
           .then(d => {
-            if (d && d.country) {
-              setCountryDisplay(d.country, d.name);
-            }
+            if (d && d.country) setCountryDisplay(d.country, d.name);
           })
           .catch(() => {});
       });
@@ -693,9 +902,31 @@
     const reportBtn = document.getElementById("open-report-btn");
     const typingEl = document.getElementById("typing-indicator");
 
-    // Full-Screen Ban Countdown Logic
-    function showBanOverlay(untilTimestamp) {
-      localStorage.setItem("anonglobe_ban_until", untilTimestamp);
+    // Pro Ban Overlay Functions
+    function formatBanEndDate(ts) {
+      try {
+        return new Date(ts).toLocaleString("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        });
+      } catch {
+        return new Date(ts).toUTCString();
+      }
+    }
+
+    function showBanOverlay(banData) {
+      const until = banData.until;
+      const banId = banData.banId || "B-ANON-0000";
+      const reason = banData.reason || "Rule Violation";
+      const desc = banData.desc || "You broke our Community Rules after the warnings.";
+      const word = banData.word || "";
+
+      currentBanId = banId;
+      localStorage.setItem("anonglobe_ban_data", JSON.stringify({ until, banId, reason, desc, word }));
+
       isConnectedToPartner = false;
       isSearching = false;
       msgInput.disabled = true;
@@ -703,39 +934,114 @@
       nextBtn.disabled = true;
       reportBtn.style.display = "none";
 
-      const overlay = document.getElementById("ban-overlay");
-      const timerEl = document.getElementById("ban-timer");
-      overlay.classList.add("active");
+      document.getElementById("ban-reason-title").textContent = reason;
+      document.getElementById("ban-reason-desc").textContent = desc;
+      document.getElementById("ban-id-code").textContent = banId;
+      document.getElementById("ban-opens-text").textContent = `Chat opens again on ${formatBanEndDate(until)}`;
 
+      const wordWrap = document.getElementById("ban-word-wrap");
+      const wordChip = document.getElementById("ban-word-chip");
+      if (word) {
+        wordChip.textContent = word;
+        wordWrap.style.display = "block";
+      } else {
+        wordWrap.style.display = "none";
+      }
+
+      document.getElementById("ban-overlay").classList.add("active");
       clearInterval(banInterval);
 
       function updateTimer() {
-        const remaining = Math.max(0, untilTimestamp - Date.now());
+        const remaining = Math.max(0, until - Date.now());
         if (remaining <= 0) {
-          clearInterval(banInterval);
-          localStorage.removeItem("anonglobe_ban_until");
-          overlay.classList.remove("active");
-          nextBtn.disabled = false;
-          statusBar.textContent = "Your ban has expired. Press Find to chat.";
+          hideBanOverlay();
           return;
         }
         const totalSecs = Math.floor(remaining / 1000);
-        const hours = Math.floor(totalSecs / 3600);
-        const mins = String(Math.floor((totalSecs % 3600) / 60)).padStart(2, "0");
-        const secs = String(totalSecs % 60).padStart(2, "0");
-        timerEl.textContent = hours > 0 ? `${hours}:${mins}:${secs}` : `${mins}:${secs}`;
+        const days = Math.floor(totalSecs / 86400);
+        const hours = Math.floor((totalSecs % 86400) / 3600);
+        const mins = Math.floor((totalSecs % 3600) / 60);
+        const secs = totalSecs % 60;
+
+        document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
+        document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+        document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+        document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
       }
 
       updateTimer();
       banInterval = setInterval(updateTimer, 1000);
     }
 
-    const savedBanUntil = parseInt(localStorage.getItem("anonglobe_ban_until"), 10);
-    if (savedBanUntil && Date.now() < savedBanUntil) {
-      showBanOverlay(savedBanUntil);
-    } else {
-      localStorage.removeItem("anonglobe_ban_until");
+    function hideBanOverlay() {
+      clearInterval(banInterval);
+      localStorage.removeItem("anonglobe_ban_data");
+      currentBanId = "";
+      document.getElementById("ban-overlay").classList.remove("active");
+      nextBtn.disabled = false;
+      statusBar.textContent = "Your ban has been lifted. Press Find to chat.";
     }
+
+    // Check saved ban on page load
+    try {
+      const saved = JSON.parse(localStorage.getItem("anonglobe_ban_data") || "null");
+      if (saved && saved.until && Date.now() < saved.until) {
+        showBanOverlay(saved);
+      } else {
+        localStorage.removeItem("anonglobe_ban_data");
+      }
+    } catch {
+      localStorage.removeItem("anonglobe_ban_data");
+    }
+
+    // Appeal UI
+    const appealSection = document.getElementById("appeal-section");
+    const appealText = document.getElementById("appeal-text");
+    const appealCount = document.getElementById("appeal-count");
+    const sendAppealBtn = document.getElementById("send-appeal-btn");
+    const appealStatus = document.getElementById("appeal-status");
+
+    document.getElementById("toggle-appeal-btn").onclick = () => {
+      appealSection.classList.toggle("show");
+      if (appealSection.classList.contains("show")) appealText.focus();
+    };
+
+    document.getElementById("ban-rules-btn").onclick = () => {
+      alert("Community Rules:\n1. No harassment, hate speech, or bullying.\n2. No sharing links, emails, or phone numbers.\n3. Respect others' privacy and safety.");
+    };
+
+    appealText.addEventListener("input", () => {
+      appealCount.textContent = `${appealText.value.length} / 1000`;
+    });
+
+    sendAppealBtn.onclick = () => {
+      const message = appealText.value.trim();
+      if (!message) {
+        appealStatus.style.color = "#f87171";
+        appealStatus.textContent = "Please write a short explanation first.";
+        return;
+      }
+      sendAppealBtn.disabled = true;
+      appealStatus.style.color = "#fbbf24";
+      appealStatus.textContent = "Sending appeal...";
+      socket.emit("submit_appeal", { banId: currentBanId, message });
+    };
+
+    socket.on("appeal_received", ({ ok, message }) => {
+      appealStatus.style.color = ok ? "#4ade80" : "#f87171";
+      appealStatus.textContent = message;
+      if (ok) {
+        appealText.value = "";
+        appealCount.textContent = "0 / 1000";
+      } else {
+        sendAppealBtn.disabled = false;
+      }
+    });
+
+    socket.on("unbanned", () => {
+      hideBanOverlay();
+      addSysMsg("✅ Your ban was lifted by moderation. Welcome back!", "back");
+    });
 
     // Start Chatting
     document.getElementById("start-btn").addEventListener("click", () => {
@@ -744,14 +1050,8 @@
       const ans = parseInt(document.getElementById("captcha-ans").value, 10);
       const errEl = document.getElementById("gate-error");
 
-      if (!ageOk) {
-        errEl.textContent = "Please confirm you are 18 years or older.";
-        return;
-      }
-      if (!rulesOk) {
-        errEl.textContent = "Please agree to the Community Rules.";
-        return;
-      }
+      if (!ageOk) { errEl.textContent = "Please confirm you are 18 years or older."; return; }
+      if (!rulesOk) { errEl.textContent = "Please agree to the Community Rules."; return; }
       if (ans !== captchaSum) {
         errEl.textContent = "Wrong math answer. Please try again.";
         generateCaptcha();
@@ -817,14 +1117,10 @@
       }
     });
 
-    // মিনিমাইজ করলে বা অন্য অ্যাপে গেলে সার্ভারকে জানানো
     document.addEventListener("visibilitychange", () => {
       if (!isConnectedToPartner) return;
-      if (document.hidden) {
-        socket.emit("user_away");
-      } else {
-        socket.emit("user_back");
-      }
+      if (document.hidden) socket.emit("user_away");
+      else socket.emit("user_back");
     });
 
     socket.on("partner_away", () => {
@@ -896,10 +1192,7 @@
     });
 
     socket.on("warning", ({ message }) => addSysMsg(message, "warn"));
-
-    socket.on("banned", ({ until }) => {
-      showBanOverlay(until);
-    });
+    socket.on("banned", (banData) => showBanOverlay(banData));
 
     function findPartner() {
       messagesDiv.innerHTML = "";
