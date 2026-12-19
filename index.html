@@ -403,7 +403,7 @@
     }
     #send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Report Modal */
+    /* Report & Exit Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -438,6 +438,36 @@
     .modal-btns { display: flex; gap: 10px; }
     .btn-cancel { flex: 1; background: #1e293b; color: var(--text); border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
     .btn-submit { flex: 1; background: var(--danger); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+    /* Exit / Back Confirmation Popup */
+    #exit-modal .modal-card {
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    #exit-modal h2 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+    .btn-stay {
+      flex: 1;
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-out {
+      flex: 1;
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     /* Full-Screen Ban Overlay (Pro Design) */
     #ban-overlay {
@@ -739,6 +769,18 @@
       <div class="modal-btns">
         <button class="btn-cancel" id="close-report-btn">Cancel</button>
         <button class="btn-submit" id="submit-report-btn">Send Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back / Exit Confirmation Modal -->
+  <div class="modal-overlay" id="exit-modal">
+    <div class="modal-card">
+      <h2 id="exit-modal-title">Leave this chat?</h2>
+      <p id="exit-modal-desc">Do you want to stay here or go back to the home page?</p>
+      <div class="modal-btns">
+        <button class="btn-stay" id="exit-stay-btn">Stay</button>
+        <button class="btn-out" id="exit-out-btn">Go Home</button>
       </div>
     </div>
   </div>
@@ -1364,6 +1406,66 @@
       document.getElementById("report-note").value = "";
       reportModal.classList.remove("active");
       addSysMsg("Report sent to moderation. Thank you for keeping AnonGlobe safe.");
+    };
+
+    // Browser Back Button Handler (Stay / Go Home / Exit Popup)
+    const exitModal = document.getElementById("exit-modal");
+    const exitTitle = document.getElementById("exit-modal-title");
+    const exitDesc = document.getElementById("exit-modal-desc");
+    const exitStayBtn = document.getElementById("exit-stay-btn");
+    const exitOutBtn = document.getElementById("exit-out-btn");
+
+    history.pushState({ page: "home" }, "", window.location.href);
+
+    function openExitModal(mode) {
+      if (mode === "chat") {
+        exitTitle.textContent = "Leave this chat?";
+        exitDesc.textContent = "Are you sure you want to leave and return to the home page?";
+        exitOutBtn.textContent = "Go Home";
+        exitOutBtn.dataset.action = "home";
+      } else {
+        exitTitle.textContent = "Exit AnonGlobe?";
+        exitDesc.textContent = "Do you want to stay on AnonGlobe or leave the site?";
+        exitOutBtn.textContent = "Exit";
+        exitOutBtn.dataset.action = "exit";
+      }
+      exitModal.classList.add("active");
+    }
+
+    window.addEventListener("popstate", () => {
+      if (chatScreen.classList.contains("active")) {
+        openExitModal("chat");
+      } else {
+        openExitModal("home");
+      }
+    });
+
+    exitStayBtn.onclick = () => {
+      exitModal.classList.remove("active");
+      history.pushState({ page: chatScreen.classList.contains("active") ? "chat" : "home" }, "", window.location.href);
+    };
+
+    exitOutBtn.onclick = () => {
+      const action = exitOutBtn.dataset.action;
+      exitModal.classList.remove("active");
+
+      if (action === "home") {
+        if (isConnectedToPartner || isSearching) {
+          socket.emit("leave_chat");
+        }
+        isConnectedToPartner = false;
+        isSearching = false;
+        typingEl.textContent = "";
+        messagesDiv.innerHTML = "";
+        msgInput.disabled = true;
+        sendBtn.disabled = true;
+        reportBtn.style.display = "none";
+        chatScreen.classList.remove("active");
+        gateScreen.classList.add("active");
+        history.pushState({ page: "home" }, "", window.location.href);
+      } else {
+        history.back();
+      }
     };
   </script>
 </body>
