@@ -1837,21 +1837,48 @@
       if (badge) badge.remove();
     }
 
-    function markMessageEdited(id, newText) {
+        function markMessageEdited(id, newText) {
       const row = document.querySelector(`[data-id="${id}"]`);
       if (!row) return;
       const textEl = row.querySelector(".msg-text");
-      if (textEl) {
-        textEl.textContent = newText;
-        if (!row.querySelector(".edited-tag")) {
-          const tag = document.createElement("span");
-          tag.className = "edited-tag";
-          tag.textContent = "(edited)";
-          textEl.parentNode.appendChild(tag);
-        }
+      if (!textEl) return;
+
+      const oldText = textEl.textContent.trim();
+      if (oldText === newText) return;
+
+      // পুরোনো মেসেজ সেভ করার জন্য হিস্টোরি বক্স তৈরি (আগে না থাকলে)
+      let historyBox = row.querySelector(".edit-history-box");
+      if (!historyBox) {
+        historyBox = document.createElement("div");
+        historyBox.className = "edit-history-box";
+        const bubble = row.querySelector(".bubble");
+        row.insertBefore(historyBox, bubble);
+      }
+
+      // আগের মেসেজটি হিস্টোরি বক্সে যোগ করা
+      const oldItem = document.createElement("div");
+      oldItem.textContent = "Original: " + oldText;
+      historyBox.appendChild(oldItem);
+
+      // নতুন মেসেজ বসানো
+      textEl.textContent = newText;
+
+      // (edited) বাটন যোগ করা (ক্লিক করলে পুরোনো মেসেজ দেখাবে/লুকাবে)
+      let tag = row.querySelector(".edited-tag");
+      if (!tag) {
+        tag = document.createElement("span");
+        tag.className = "edited-tag";
+        tag.textContent = "(edited)";
+        tag.title = "Click to see previous message";
+        tag.onclick = (e) => {
+          e.stopPropagation();
+          historyBox.classList.toggle("show");
+        };
+        textEl.parentNode.appendChild(tag);
       }
     }
 
+    
     socket.on("message_edited", ({ id, text }) => markMessageEdited(id, text));
     socket.on("message_removed", ({ id }) => markMessageRemoved(id));
 
