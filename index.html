@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<h2 class="hero-title">Meet someone new,<br><span class="gradient">anywhere on Earth.</span></h2>
+  <title>AnonGlobe — Meet someone new, Anywhere on Earth</title>
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <style>
     :root {
@@ -634,7 +634,7 @@
   <section id="gate-screen" class="screen active">
     <div class="conn-banner" id="conn-banner">⚡ Connecting to server...</div>
 
-    <h2 class="hero-title">Meet someone new,<br><span class="gradient">anywhere on Earth.</span></h2>
+    <h2 class="hero-title">Meet someone new,<br><span class="gradient">Anywhere on Earth.</span></h2>
     <p class="hero-sub">Instant random chat with zero message storage. Click Next and everything vanishes forever.</p>
 
     <div class="rules-card">
@@ -811,7 +811,7 @@
     let currentPartnerLabel = "Stranger";
     let isFriendChat = false;
     let pendingSaveFriend = null;
-    let friendStatuses = {}; // id -> "online" | "busy" | "offline"
+    let friendStatuses = {};
     let isConnectedToPartner = false;
     let isSearching = false;
     let replyTo = null;
@@ -926,7 +926,6 @@
       renderFriendsModal();
     }
 
-    // Helper: Update all partner message labels (used when friend nickname is saved)
     function refreshPartnerLabels() {
       document.querySelectorAll(".msg-row.partner .sender-label").forEach(el => {
         el.textContent = currentPartnerLabel;
@@ -948,7 +947,6 @@
     const connBanner = document.getElementById("conn-banner");
     const socket = io(SOCKET_URL, { auth: { clientId } });
 
-    // Country flag & full name
     function setCountryDisplay(code, name) {
       if (!code) return;
       const upperCode = code.toUpperCase();
@@ -991,7 +989,6 @@
       document.getElementById("online-count").textContent = count;
     });
 
-    // Elements
     const gateScreen = document.getElementById("gate-screen");
     const chatScreen = document.getElementById("chat-screen");
     const statusBar = document.getElementById("status-bar");
@@ -1005,7 +1002,6 @@
     const btnStayTouch = document.getElementById("btn-stay-touch");
     const btnNoThanks = document.getElementById("btn-no-thanks");
 
-    // Friends Modal Logic with Online/Offline status
     const friendsModal = document.getElementById("friends-modal");
     function renderFriendsModal() {
       const list = getFriends();
@@ -1035,7 +1031,6 @@
         `;
         div.querySelector(".btn-fchat").onclick = () => {
           friendsModal.classList.remove("active");
-          // যদি একই ফ্রেন্ডের সাথেই চ্যাট চলতে থাকে
           if (isConnectedToPartner && currentFriendId === f.id) {
             addSysMsg(`💬 You are already chatting with ${f.nickname}!`, "back");
             return;
@@ -1068,7 +1063,6 @@
     });
     document.getElementById("close-friends-btn").onclick = () => friendsModal.classList.remove("active");
 
-    // Friend Offer Events
     socket.on("friend_offer_available", () => {
       if (isFriendChat) return;
       document.getElementById("friend-offer-title").textContent = "👋 Not strangers anymore?";
@@ -1124,7 +1118,6 @@
       statusBar.textContent = message;
     });
 
-    // Pro Ban Overlay Functions
     function formatBanEndDate(ts) {
       try {
         return new Date(ts).toLocaleString("en-US", {
@@ -1193,7 +1186,6 @@
       else localStorage.removeItem("anonglobe_ban_data");
     } catch { localStorage.removeItem("anonglobe_ban_data"); }
 
-    // Appeal UI
     const appealSection = document.getElementById("appeal-section");
     const appealText = document.getElementById("appeal-text");
     const appealCount = document.getElementById("appeal-count");
@@ -1231,7 +1223,6 @@
       addSysMsg("✅ Your ban was lifted by moderation. Welcome back!", "back");
     });
 
-    // Start Chatting
     document.getElementById("start-btn").addEventListener("click", () => {
       unlockAudio();
       const ageOk = document.getElementById("age-check").checked;
@@ -1328,7 +1319,6 @@
       if (document.hidden) socket.emit("user_away");
       else {
         socket.emit("user_back");
-        // ট্যাবে ফিরে এলে সর্বশেষ মেসেজ seen সিগন্যাল পাঠানো
         socket.emit("messages_seen");
       }
     });
@@ -1352,7 +1342,6 @@
       }
     });
 
-    // Seen আপডেট
     socket.on("partner_seen", () => {
       document.querySelectorAll(".msg-row.me .msg-status").forEach(el => {
         el.textContent = "Seen";
@@ -1478,7 +1467,6 @@
       row.className = `msg-row ${sender}`;
       row.dataset.id = msg.id;
 
-      // প্রতিটি মেসেজের উপরে নাম দেখানো (Stranger বা Friend-এর নিকনেম)
       if (sender === "partner") {
         const label = document.createElement("div");
         label.className = "sender-label";
@@ -1559,7 +1547,6 @@
       row.appendChild(bubble);
       row.appendChild(actions);
 
-      // নিজের মেসেজের নিচে Sent / Seen স্ট্যাটাস
       if (sender === "me") {
         const status = document.createElement("div");
         status.className = "msg-status";
@@ -1577,7 +1564,6 @@
     }
     document.getElementById("cancel-reply").onclick = clearReply;
 
-    // Report modal
     const reportModal = document.getElementById("report-modal");
     reportBtn.onclick = () => {
       dropdownMenu.classList.remove("open");
@@ -1594,7 +1580,6 @@
       addSysMsg("Report sent to moderation. Thank you for keeping AnonGlobe safe.");
     };
 
-    // Browser Back Button Handler
     const exitModal = document.getElementById("exit-modal");
     const exitTitle = document.getElementById("exit-modal-title");
     const exitDesc = document.getElementById("exit-modal-desc");
