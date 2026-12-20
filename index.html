@@ -1747,6 +1747,28 @@
       }
       closeMsgContext();
     };
+        // Copy বাটন
+    const ctxCopyBtn = document.getElementById("ctx-copy-btn");
+    ctxCopyBtn.onclick = () => {
+      if (!activeMsgRow) return;
+      const textEl = activeMsgRow.querySelector(".msg-text");
+      const textToCopy = textEl ? textEl.textContent : activeMsgText;
+      if (textToCopy) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).catch(() => {});
+        } else {
+          // পুরোনো ব্রাউজারের জন্য ব্যাকআপ
+          const temp = document.createElement("textarea");
+          temp.value = textToCopy;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        addSysMsg("📋 Message copied!", "back");
+      }
+      closeMsgContext();
+    };
 
     // Edit বাটন
     ctxEditBtn.onclick = () => {
