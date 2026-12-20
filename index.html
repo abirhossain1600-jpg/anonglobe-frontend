@@ -27,7 +27,6 @@
       --sys-bg: rgba(30, 42, 69, 0.6);
     }
 
-    /* Day / Light Mode */
     body.light-mode {
       --bg: #f1f5f9;
       --bg-grad: radial-gradient(circle at top center, #e0e7ff 0%, #f1f5f9 60%);
@@ -61,27 +60,31 @@
     header {
       background: var(--surface-header);
       backdrop-filter: blur(10px);
-      padding: 12px 14px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
+      position: relative;
+      z-index: 50;
     }
 
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .logo-box {
-      width: 38px; height: 38px;
-      border-radius: 12px;
+      width: 36px; height: 36px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #3b82f6, #6366f1);
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.25rem;
-      box-shadow: 0 0 14px rgba(79, 124, 255, 0.4);
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(79, 124, 255, 0.4);
     }
-    .brand-text h1 { font-size: 1rem; font-weight: 800; line-height: 1.1; }
-    .brand-text span { font-size: 0.76rem; color: var(--muted); }
+    .brand-text { min-width: 0; }
+    .brand-text h1 { font-size: 0.98rem; font-weight: 800; line-height: 1.1; }
+    .brand-text span { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
 
-    .header-right { display: flex; align-items: center; gap: 5px; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .online-pill {
       display: flex; align-items: center; gap: 5px;
       background: rgba(34, 197, 94, 0.14);
@@ -89,7 +92,7 @@
       color: #16a34a;
       padding: 5px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
     }
     body:not(.light-mode) .online-pill { color: #4ade80; }
@@ -104,8 +107,9 @@
       color: var(--text);
       display: flex; align-items: center; justify-content: center;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       position: relative;
+      flex-shrink: 0;
     }
     .friend-badge {
       position: absolute;
@@ -118,17 +122,42 @@
       border-radius: 999px;
       display: none;
     }
-    .btn-report {
-      background: rgba(239, 68, 68, 0.15);
-      color: #ef4444;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 5px 8px;
-      border-radius: 10px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
+
+    /* 3-Dot Dropdown Menu */
+    .menu-wrap { position: relative; }
+    .dropdown-menu {
       display: none;
+      position: absolute;
+      top: 40px;
+      right: 0;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 170px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      z-index: 200;
     }
+    .dropdown-menu.open { display: block; }
+    .menu-item {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:active { background: var(--input-bg); }
+    .menu-item.danger { color: #f87171; }
+    body.light-mode .menu-item.danger { color: #dc2626; }
 
     /* Screens */
     .screen { flex: 1; display: none; flex-direction: column; overflow-y: auto; }
@@ -178,7 +207,6 @@
       margin-bottom: 24px;
     }
 
-    /* Rules Card */
     .rules-card {
       background: var(--surface-card);
       border: 1px solid var(--border);
@@ -239,7 +267,6 @@
       flex-shrink: 0;
     }
 
-    /* Captcha Box */
     .captcha-box {
       background: var(--input-bg);
       border: 1px solid var(--border);
@@ -265,10 +292,7 @@
       font-weight: 700;
       outline: none;
     }
-    .refresh-btn {
-      background: none; border: none; color: var(--muted);
-      font-size: 1.15rem; cursor: pointer; padding: 4px;
-    }
+    .refresh-btn { background: none; border: none; color: var(--muted); font-size: 1.15rem; cursor: pointer; padding: 4px; }
 
     .btn-start {
       width: 100%;
@@ -285,13 +309,7 @@
     }
     .btn-start:active { transform: scale(0.98); }
 
-    #gate-error {
-      color: #ef4444;
-      font-size: 0.84rem;
-      text-align: center;
-      margin-top: 10px;
-      min-height: 18px;
-    }
+    #gate-error { color: #ef4444; font-size: 0.84rem; text-align: center; margin-top: 10px; min-height: 18px; }
 
     /* Chat Screen */
     #chat-screen { overflow: hidden; }
@@ -308,7 +326,7 @@
     #messages {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -353,6 +371,22 @@
     .msg-row { display: flex; flex-direction: column; max-width: 82%; position: relative; }
     .msg-row.me { align-self: flex-end; align-items: flex-end; }
     .msg-row.partner { align-self: flex-start; align-items: flex-start; }
+
+    .sender-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+      padding: 0 4px;
+    }
+
+    .msg-status {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+      padding: 0 4px;
+    }
+    .msg-status.seen { color: var(--accent-teal); font-weight: 600; }
 
     .bubble {
       padding: 10px 14px;
@@ -515,7 +549,10 @@
       margin-bottom: 8px;
     }
     .friend-name { font-weight: 700; font-size: 0.92rem; }
-    .friend-country { font-size: 0.76rem; color: var(--muted); }
+    .friend-country { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .f-status-online { color: #22c55e; font-weight: 700; }
+    .f-status-busy { color: #f59e0b; font-weight: 700; }
+    .f-status-offline { color: var(--muted); }
     .friend-item-btns { display: flex; gap: 6px; }
     .btn-fchat { background: #10b981; color: #052e16; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .btn-fdel { background: rgba(239,68,68,0.18); color: #ef4444; border: 1px solid rgba(239,68,68,0.35); padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; }
@@ -582,9 +619,14 @@
     <div class="header-right">
       <div class="online-pill"><span class="dot"></span> <span id="online-count">0</span> online</div>
       <button class="icon-btn" id="open-friends-btn" title="Friends">👥<span class="friend-badge" id="friend-badge">0</span></button>
-      <button class="icon-btn" id="theme-btn" title="Toggle Day / Night Mode">🌙</button>
       <button class="icon-btn" id="sound-btn" title="Toggle sound">🔊</button>
-      <button class="btn-report" id="open-report-btn">Report</button>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="menu-btn" title="More options">⋮</button>
+        <div class="dropdown-menu" id="dropdown-menu">
+          <button class="menu-item" id="theme-menu-btn">🌙 Dark / Day Mode</button>
+          <button class="menu-item danger" id="open-report-btn" style="display:none;">🚩 Report User</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -597,7 +639,6 @@
 
     <div class="rules-card">
       <div class="rules-title">🛡️ COMMUNITY RULES & VERIFICATION</div>
-
       <ul class="rules-list">
         <li>No harassment, hate speech, or bullying of any kind.</li>
         <li>No sharing links, email addresses, or phone numbers.</li>
@@ -758,7 +799,6 @@
   <script>
     const SOCKET_URL = "https://anonglobe-backend.onrender.com";
 
-    // স্থায়ী clientId
     let clientId = localStorage.getItem("anonglobe_client_id");
     if (!clientId) {
       clientId = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
@@ -768,8 +808,10 @@
     let userCountry = "Global 🌍";
     let partnerCountryName = "Global 🌍";
     let currentFriendId = null;
+    let currentPartnerLabel = "Stranger";
     let isFriendChat = false;
     let pendingSaveFriend = null;
+    let friendStatuses = {}; // id -> "online" | "busy" | "offline"
     let isConnectedToPartner = false;
     let isSearching = false;
     let replyTo = null;
@@ -779,34 +821,43 @@
     let banInterval = null;
     let currentBanId = "";
 
-    // Day / Night Mode Toggle
-    const themeBtn = document.getElementById("theme-btn");
+    // 3-Dot Menu Toggle
+    const menuBtn = document.getElementById("menu-btn");
+    const dropdownMenu = document.getElementById("dropdown-menu");
+    menuBtn.onclick = (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle("open");
+    };
+    document.addEventListener("click", () => dropdownMenu.classList.remove("open"));
+    dropdownMenu.onclick = (e) => e.stopPropagation();
+
+    // Day / Night Mode inside 3-dot menu
+    const themeMenuBtn = document.getElementById("theme-menu-btn");
     function applyTheme(mode) {
       if (mode === "light") {
         document.body.classList.add("light-mode");
-        themeBtn.textContent = "☀️";
+        themeMenuBtn.textContent = "🌙 Switch to Night Mode";
       } else {
         document.body.classList.remove("light-mode");
-        themeBtn.textContent = "🌙";
+        themeMenuBtn.textContent = "☀️ Switch to Day Mode";
       }
       localStorage.setItem("anonglobe_theme", mode);
     }
     applyTheme(localStorage.getItem("anonglobe_theme") || "dark");
-    themeBtn.onclick = () => {
+    themeMenuBtn.onclick = () => {
       const next = document.body.classList.contains("light-mode") ? "dark" : "light";
       applyTheme(next);
+      dropdownMenu.classList.remove("open");
     };
 
-    // Real Notification Sound (Web Audio API — no external mp3 needed)
+    // Real Notification Sound (Web Audio API)
     let audioCtx = null;
     function unlockAudio() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) audioCtx = new AudioContext();
       }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     }
     document.addEventListener("click", unlockAudio, { once: true });
     document.addEventListener("touchstart", unlockAudio, { once: true });
@@ -817,7 +868,6 @@
         unlockAudio();
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
-
         const beep = (freq, start, dur, vol = 0.12) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -831,17 +881,15 @@
           osc.start(start);
           osc.stop(start + dur);
         };
-
         if (type === "match") {
-          beep(523.25, now, 0.14, 0.14);        // C5
-          beep(659.25, now + 0.12, 0.22, 0.14); // E5
+          beep(523.25, now, 0.14, 0.14);
+          beep(659.25, now + 0.12, 0.22, 0.14);
         } else {
-          beep(880, now, 0.13, 0.12);           // A5 soft ding
+          beep(880, now, 0.13, 0.12);
         }
       } catch {}
     }
 
-    // Sound toggle button
     const soundBtn = document.getElementById("sound-btn");
     soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
     soundBtn.onclick = () => {
@@ -876,6 +924,13 @@
       const updated = getFriends().filter(f => f.id !== friendId);
       saveFriendsList(updated);
       renderFriendsModal();
+    }
+
+    // Helper: Update all partner message labels (used when friend nickname is saved)
+    function refreshPartnerLabels() {
+      document.querySelectorAll(".msg-row.partner .sender-label").forEach(el => {
+        el.textContent = currentPartnerLabel;
+      });
     }
 
     // Captcha generator
@@ -950,7 +1005,7 @@
     const btnStayTouch = document.getElementById("btn-stay-touch");
     const btnNoThanks = document.getElementById("btn-no-thanks");
 
-    // Friends Modal Logic
+    // Friends Modal Logic with Online/Offline status
     const friendsModal = document.getElementById("friends-modal");
     function renderFriendsModal() {
       const list = getFriends();
@@ -961,12 +1016,17 @@
         return;
       }
       list.forEach(f => {
+        const st = friendStatuses[f.id] || "offline";
+        let stHtml = `<span class="f-status-offline">⚫ Offline</span>`;
+        if (st === "online") stHtml = `<span class="f-status-online">🟢 Online</span>`;
+        else if (st === "busy") stHtml = `<span class="f-status-busy">🟡 In a chat</span>`;
+
         const div = document.createElement("div");
         div.className = "friend-item";
         div.innerHTML = `
           <div>
             <div class="friend-name">${f.nickname}</div>
-            <div class="friend-country">${f.country || "Global 🌍"}</div>
+            <div class="friend-country">${f.country || "Global 🌍"} • ${stHtml}</div>
           </div>
           <div class="friend-item-btns">
             <button class="btn-fchat">Chat</button>
@@ -975,6 +1035,11 @@
         `;
         div.querySelector(".btn-fchat").onclick = () => {
           friendsModal.classList.remove("active");
+          // যদি একই ফ্রেন্ডের সাথেই চ্যাট চলতে থাকে
+          if (isConnectedToPartner && currentFriendId === f.id) {
+            addSysMsg(`💬 You are already chatting with ${f.nickname}!`, "back");
+            return;
+          }
           gateScreen.classList.remove("active");
           chatScreen.classList.add("active");
           messagesDiv.innerHTML = "";
@@ -983,18 +1048,24 @@
           socket.emit("start_friend_chat", { friendId: f.id, country: userCountry });
         };
         div.querySelector(".btn-fdel").onclick = () => {
-          if (confirm(`Remove ${f.nickname} from friends?`)) {
-            removeLocalFriend(f.id);
-          }
+          if (confirm(`Remove ${f.nickname} from friends?`)) removeLocalFriend(f.id);
         };
         wrap.appendChild(div);
       });
     }
 
     document.getElementById("open-friends-btn").onclick = () => {
+      const ids = getFriends().map(f => f.id);
+      if (ids.length > 0 && socket.connected) {
+        socket.emit("check_friends_status", { friendIds: ids });
+      }
       renderFriendsModal();
       friendsModal.classList.add("active");
     };
+    socket.on("friends_status_result", (statuses) => {
+      friendStatuses = statuses || {};
+      if (friendsModal.classList.contains("active")) renderFriendsModal();
+    });
     document.getElementById("close-friends-btn").onclick = () => friendsModal.classList.remove("active");
 
     // Friend Offer Events
@@ -1041,13 +1112,16 @@
       const list = getFriends().filter(f => f.id !== pendingSaveFriend.id);
       list.unshift({ id: pendingSaveFriend.id, nickname: nick, country: pendingSaveFriend.country });
       saveFriendsList(list);
+      currentPartnerLabel = nick;
+      statusBar.textContent = `👥 Chatting with ${nick}`;
+      refreshPartnerLabels();
       pendingSaveFriend = null;
       document.getElementById("save-friend-modal").classList.remove("active");
     };
 
     socket.on("friend_unavailable", ({ message }) => {
       addSysMsg(message, "warn");
-      statusBar.textContent = "Friend unavailable.";
+      statusBar.textContent = message;
     });
 
     // Pro Ban Overlay Functions
@@ -1133,9 +1207,7 @@
     document.getElementById("ban-rules-btn").onclick = () => {
       alert("Community Rules:\n1. No harassment, hate speech, or bullying.\n2. No sharing links, emails, or phone numbers.\n3. Respect others' privacy and safety.");
     };
-    appealText.addEventListener("input", () => {
-      appealCount.textContent = `${appealText.value.length} / 1000`;
-    });
+    appealText.addEventListener("input", () => { appealCount.textContent = `${appealText.value.length} / 1000`; });
     sendAppealBtn.onclick = () => {
       const message = appealText.value.trim();
       if (!message) {
@@ -1184,6 +1256,7 @@
       isConnectedToPartner = false;
       isFriendChat = false;
       currentFriendId = null;
+      currentPartnerLabel = "Stranger";
       friendOfferCard.classList.remove("show");
       statusBar.textContent = "Searching for a random stranger...";
       msgInput.disabled = true;
@@ -1205,10 +1278,11 @@
 
       if (isFriendChat) {
         const saved = getFriends().find(f => f.id === partnerId);
-        const label = saved ? saved.nickname : `Friend (${partnerCountryName})`;
-        statusBar.textContent = `👥 Chatting with ${label}`;
-        addSysMsg(`You are now chatting with your friend ${label}. Social links allowed; phone numbers blocked.`, "back");
+        currentPartnerLabel = saved ? saved.nickname : "Friend";
+        statusBar.textContent = `👥 Chatting with ${currentPartnerLabel}`;
+        addSysMsg(`You are now chatting with your friend ${currentPartnerLabel}. Social links allowed; phone numbers blocked.`, "back");
       } else {
+        currentPartnerLabel = "Stranger";
         statusBar.textContent = `Connected with stranger from ${partnerCountryName}`;
         addSysMsg(`You are now chatting with someone from ${partnerCountryName}. Say hi!`);
       }
@@ -1216,7 +1290,7 @@
       playSound("match");
       msgInput.disabled = false;
       sendBtn.disabled = false;
-      reportBtn.style.display = "inline-block";
+      reportBtn.style.display = "flex";
       nextBtn.textContent = "Next";
       nextBtn.classList.remove("find");
       msgInput.focus();
@@ -1225,10 +1299,10 @@
     socket.on("session_resumed", ({ partnerCountry }) => {
       isConnectedToPartner = true;
       partnerCountryName = partnerCountry || partnerCountryName;
-      statusBar.textContent = `Connected with ${partnerCountryName}`;
+      statusBar.textContent = `Connected with ${currentPartnerLabel}`;
       msgInput.disabled = false;
       sendBtn.disabled = false;
-      reportBtn.style.display = "inline-block";
+      reportBtn.style.display = "flex";
       nextBtn.textContent = "Next";
       nextBtn.classList.remove("find");
     });
@@ -1252,23 +1326,38 @@
     document.addEventListener("visibilitychange", () => {
       if (!isConnectedToPartner) return;
       if (document.hidden) socket.emit("user_away");
-      else socket.emit("user_back");
+      else {
+        socket.emit("user_back");
+        // ট্যাবে ফিরে এলে সর্বশেষ মেসেজ seen সিগন্যাল পাঠানো
+        socket.emit("messages_seen");
+      }
     });
 
     socket.on("partner_away", () => {
-      statusBar.textContent = "⏳ Partner is away / busy...";
+      statusBar.textContent = `⏳ ${currentPartnerLabel} is away / busy...`;
       typingEl.textContent = "";
-      addSysMsg("⏳ Partner is away / busy right now. Waiting 45s for them to return...", "away");
+      addSysMsg(`⏳ ${currentPartnerLabel} is away / busy right now. Waiting 45s...`, "away");
     });
     socket.on("partner_back", () => {
-      statusBar.textContent = `Connected with ${partnerCountryName}`;
-      addSysMsg("✅ Partner is back!", "back");
+      statusBar.textContent = isFriendChat ? `👥 Chatting with ${currentPartnerLabel}` : `Connected with stranger from ${partnerCountryName}`;
+      addSysMsg(`✅ ${currentPartnerLabel} is back!`, "back");
     });
 
     socket.on("receive_message", msg => {
       typingEl.textContent = "";
       addMessage(msg, "partner");
       playSound("message");
+      if (!document.hidden) {
+        socket.emit("messages_seen", { messageId: msg.id });
+      }
+    });
+
+    // Seen আপডেট
+    socket.on("partner_seen", () => {
+      document.querySelectorAll(".msg-row.me .msg-status").forEach(el => {
+        el.textContent = "Seen";
+        el.classList.add("seen");
+      });
     });
 
     socket.on("receive_reaction", ({ id, emoji }) => {
@@ -1284,7 +1373,7 @@
     });
 
     socket.on("partner_typing", isTyping => {
-      typingEl.textContent = isTyping ? "Typing..." : "";
+      typingEl.textContent = isTyping ? `${currentPartnerLabel} is typing...` : "";
     });
 
     function showInlineNextBtn() {
@@ -1303,15 +1392,16 @@
     socket.on("partner_disconnected", (data) => {
       isConnectedToPartner = false;
       isFriendChat = false;
+      currentFriendId = null;
       typingEl.textContent = "";
       friendOfferCard.classList.remove("show");
       const reason = data && data.reason ? data.reason : "disconnected";
       if (reason === "left") {
-        statusBar.textContent = "Partner left the chat.";
-        addSysMsg("👋 Partner left the chat.", "warn");
+        statusBar.textContent = `${currentPartnerLabel} left the chat.`;
+        addSysMsg(`👋 ${currentPartnerLabel} left the chat.`, "warn");
       } else {
-        statusBar.textContent = "Partner disconnected.";
-        addSysMsg("⚠️ Partner did not return in time and was disconnected.", "warn");
+        statusBar.textContent = `${currentPartnerLabel} disconnected.`;
+        addSysMsg(`⚠️ ${currentPartnerLabel} did not return in time and was disconnected.`, "warn");
       }
       showInlineNextBtn();
       msgInput.disabled = true;
@@ -1335,6 +1425,7 @@
         socket.emit("leave_chat");
         isConnectedToPartner = false;
         isFriendChat = false;
+        currentFriendId = null;
         isSearching = false;
         typingEl.textContent = "";
         friendOfferCard.classList.remove("show");
@@ -1386,6 +1477,14 @@
       const row = document.createElement("div");
       row.className = `msg-row ${sender}`;
       row.dataset.id = msg.id;
+
+      // প্রতিটি মেসেজের উপরে নাম দেখানো (Stranger বা Friend-এর নিকনেম)
+      if (sender === "partner") {
+        const label = document.createElement("div");
+        label.className = "sender-label";
+        label.textContent = currentPartnerLabel;
+        row.appendChild(label);
+      }
 
       const bubble = document.createElement("div");
       bubble.className = "bubble";
@@ -1459,6 +1558,15 @@
 
       row.appendChild(bubble);
       row.appendChild(actions);
+
+      // নিজের মেসেজের নিচে Sent / Seen স্ট্যাটাস
+      if (sender === "me") {
+        const status = document.createElement("div");
+        status.className = "msg-status";
+        status.textContent = "Sent";
+        row.appendChild(status);
+      }
+
       messagesDiv.appendChild(row);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
@@ -1471,7 +1579,10 @@
 
     // Report modal
     const reportModal = document.getElementById("report-modal");
-    reportBtn.onclick = () => reportModal.classList.add("active");
+    reportBtn.onclick = () => {
+      dropdownMenu.classList.remove("open");
+      reportModal.classList.add("active");
+    };
     document.getElementById("close-report-btn").onclick = () => reportModal.classList.remove("active");
     document.getElementById("submit-report-btn").onclick = () => {
       const reason = document.getElementById("report-reason").value;
@@ -1524,6 +1635,7 @@
         if (isConnectedToPartner || isSearching) socket.emit("leave_chat");
         isConnectedToPartner = false;
         isFriendChat = false;
+        currentFriendId = null;
         isSearching = false;
         typingEl.textContent = "";
         friendOfferCard.classList.remove("show");
