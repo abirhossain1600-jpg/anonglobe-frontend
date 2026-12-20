@@ -475,12 +475,6 @@
     .me .bubble { background: var(--me-bg); color: #ffffff; border-bottom-right-radius: 4px; }
     .partner .bubble { background: var(--partner-bg); color: var(--text); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
 
-    .edited-tag {
-      font-size: 0.65rem;
-      opacity: 0.7;
-      margin-left: 4px;
-      font-style: italic;
-    }
     .bubble.removed {
       background: transparent !important;
       border: 1px dashed var(--border) !important;
@@ -748,30 +742,52 @@
     .btn-send-appeal:disabled { opacity: 0.5; cursor: not-allowed; }
     #appeal-status { font-size: 0.84rem; margin-top: 10px; text-align: center; color: #4ade80; }
     .ban-bottom-note { font-size: 0.78rem; color: #64748b; margin-top: 18px; line-height: 1.45; }
-        /* Edited tag clickable & Old message history (Messenger-style) */
+
+    /* Messenger-style Edit Label above bubble & Faded Old Bubbles */
     .edited-tag {
-      font-size: 0.65rem;
-      opacity: 0.85;
-      margin-left: 4px;
-      font-style: italic;
-      text-decoration: underline;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      padding: 0 6px;
       cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .edited-tag:hover {
+      color: var(--text);
     }
     .edit-history-box {
       display: none;
-      font-size: 0.72rem;
-      color: var(--muted);
-      background: rgba(148, 163, 184, 0.12);
-      border-left: 2px solid var(--muted);
-      padding: 4px 8px;
+      flex-direction: column;
+      gap: 4px;
       margin-bottom: 4px;
-      border-radius: 6px;
-      opacity: 0.75;
+      width: 100%;
+    }
+    .edit-history-box.show {
+      display: flex;
+    }
+    .msg-row.me .edit-history-box {
+      align-items: flex-end;
+    }
+    .msg-row.partner .edit-history-box {
+      align-items: flex-start;
+    }
+    .old-bubble {
+      padding: 7px 12px;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      line-height: 1.35;
+      background: rgba(37, 99, 235, 0.35);
+      color: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(59, 130, 246, 0.3);
       max-width: 100%;
       word-wrap: break-word;
     }
-    .edit-history-box.show {
-      display: block;
+    .msg-row.partner .old-bubble {
+      background: rgba(30, 41, 59, 0.55);
+      color: var(--muted);
+      border: 1px solid var(--border);
     }
   </style>
 </head>
@@ -1773,7 +1789,8 @@
       }
       closeMsgContext();
     };
-        // Copy বাটন
+
+    // Copy বাটন
     const ctxCopyBtn = document.getElementById("ctx-copy-btn");
     ctxCopyBtn.onclick = () => {
       if (!activeMsgRow) return;
@@ -1837,7 +1854,7 @@
       if (badge) badge.remove();
     }
 
-        function markMessageEdited(id, newText) {
+    function markMessageEdited(id, newText) {
       const row = document.querySelector(`[data-id="${id}"]`);
       if (!row) return;
       const textEl = row.querySelector(".msg-text");
@@ -1846,39 +1863,40 @@
       const oldText = textEl.textContent.trim();
       if (oldText === newText) return;
 
-      // পুরোনো মেসেজ সেভ করার জন্য হিস্টোরি বক্স তৈরি (আগে না থাকলে)
+      const bubble = row.querySelector(".bubble");
+
+      // হিস্টোরি বক্স তৈরি (আগে না থাকলে)
       let historyBox = row.querySelector(".edit-history-box");
       if (!historyBox) {
         historyBox = document.createElement("div");
         historyBox.className = "edit-history-box";
-        const bubble = row.querySelector(".bubble");
         row.insertBefore(historyBox, bubble);
       }
 
-      // আগের মেসেজটি হিস্টোরি বক্সে যোগ করা
-      const oldItem = document.createElement("div");
-      oldItem.textContent = "Original: " + oldText;
-      historyBox.appendChild(oldItem);
+      // পুরোনো মেসেজটি ছোট ঝাপসা বাবলের ভেতরে যোগ করা
+      const oldBubble = document.createElement("div");
+      oldBubble.className = "old-bubble";
+      oldBubble.textContent = oldText;
+      historyBox.appendChild(oldBubble);
 
       // নতুন মেসেজ বসানো
       textEl.textContent = newText;
 
-      // (edited) বাটন যোগ করা (ক্লিক করলে পুরোনো মেসেজ দেখাবে/লুকাবে)
+      // মেসেজ বাবলের একদম উপরে "Edited" / "Hide edits" বাটন বসানো
       let tag = row.querySelector(".edited-tag");
       if (!tag) {
-        tag = document.createElement("span");
+        tag = document.createElement("div");
         tag.className = "edited-tag";
-        tag.textContent = "(edited)";
-        tag.title = "Click to see previous message";
+        tag.textContent = "Edited";
         tag.onclick = (e) => {
           e.stopPropagation();
-          historyBox.classList.toggle("show");
+          const isOpen = historyBox.classList.toggle("show");
+          tag.textContent = isOpen ? "Hide edits" : "Edited";
         };
-        textEl.parentNode.appendChild(tag);
+        row.insertBefore(tag, historyBox);
       }
     }
 
-    
     socket.on("message_edited", ({ id, text }) => markMessageEdited(id, text));
     socket.on("message_removed", ({ id }) => markMessageRemoved(id));
 
