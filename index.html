@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AnonGlobe — Meet someone new, Anywhere on Earth</title>
-    <!-- Favicon (ব্রাউজার ট্যাবে লোগো দেখানোর জন্য) -->
+  <!-- Favicon (ব্রাউজার ট্যাবে লোগো দেখানোর জন্য) -->
   <link rel="icon" type="image/png" href="https://anonglobe.vercel.app/logo.png" />
 
   <!-- Open Graph / Social Share Preview (WhatsApp, Messenger, Facebook, Telegram) -->
@@ -108,7 +108,6 @@
       object-fit: cover;
       border-radius: 10px;
     }
-    /* হালকা চকচক করার ইফেক্ট (Shine / Shimmer) */
     .logo-box::after {
       content: "";
       position: absolute;
@@ -116,12 +115,7 @@
       left: -120%;
       width: 60%;
       height: 100%;
-      background: linear-gradient(
-        120deg,
-        transparent,
-        rgba(255, 255, 255, 0.45),
-        transparent
-      );
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
       transform: skewX(-20deg);
       animation: logoShine 3.2s infinite ease-in-out;
       pointer-events: none;
@@ -475,9 +469,25 @@
       word-wrap: break-word;
       cursor: pointer;
       touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .me .bubble { background: var(--me-bg); color: #ffffff; border-bottom-right-radius: 4px; }
     .partner .bubble { background: var(--partner-bg); color: var(--text); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
+
+    .edited-tag {
+      font-size: 0.65rem;
+      opacity: 0.7;
+      margin-left: 4px;
+      font-style: italic;
+    }
+    .bubble.removed {
+      background: transparent !important;
+      border: 1px dashed var(--border) !important;
+      color: var(--muted) !important;
+      font-style: italic !important;
+      opacity: 0.8;
+    }
 
     .reply-quote {
       font-size: 0.75rem;
@@ -486,18 +496,6 @@
       padding-left: 6px;
       margin-bottom: 4px;
     }
-
-    .msg-actions {
-      display: none;
-      gap: 6px;
-      margin-top: 4px;
-      background: var(--surface-card);
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-    .msg-row.show-actions .msg-actions { display: flex; }
-    .msg-actions button { background: none; border: none; color: var(--text); cursor: pointer; font-size: 0.95rem; }
 
     .reaction-badge {
       background: var(--surface-card);
@@ -634,12 +632,79 @@
     .f-status-offline { color: var(--muted); }
     .friend-item-btns { display: flex; gap: 6px; }
     .btn-fchat { background: #10b981; color: #052e16; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .btn-fchat:disabled {
+      background: #1e293b !important;
+      color: #64748b !important;
+      border: 1px solid #334155 !important;
+      cursor: not-allowed !important;
+      opacity: 0.7;
+    }
     .btn-fdel { background: rgba(239,68,68,0.18); color: #ef4444; border: 1px solid rgba(239,68,68,0.35); padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; }
 
     /* Exit Modal */
     #exit-modal .modal-card { text-align: center; }
     .btn-stay { flex: 1; background: #22c55e; color: #052e16; border: none; padding: 11px; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .btn-out { flex: 1; background: var(--danger); color: white; border: none; padding: 11px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+
+    /* Messenger-style Long Press Overlay */
+    #msg-context-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 500;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    #msg-context-overlay.active { display: flex; }
+
+    .ctx-reactions {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      margin-bottom: 12px;
+    }
+    .ctx-emoji {
+      font-size: 1.65rem;
+      padding: 4px 6px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .ctx-emoji.hovered {
+      transform: scale(1.45) translateY(-8px);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .ctx-actions {
+      display: flex;
+      gap: 10px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .ctx-btn {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ctx-btn.danger { color: #f87171; border-color: rgba(239,68,68,0.4); }
 
     /* Full-Screen Ban Overlay */
     #ban-overlay {
@@ -692,7 +757,7 @@
       <div class="logo-box"><img src="logo.png" alt="AnonGlobe Logo" /></div>
       <div class="brand-text">
         <h1 style="font-family: 'Montserrat', sans-serif !important; font-size: 22px !important; font-weight: 900 !important; letter-spacing: 0.5px !important; display: flex !important; align-items: center !important; margin: 0 !important; line-height: 1.1 !important;">
-  <span style="font-family: 'Montserrat', sans-serif !important; font-weight: 900 !important; color: #ffffff !important;">Anon</span><span style="font-family: 'Montserrat', sans-serif !important; font-weight: 900 !important; background: linear-gradient(90deg, #38bdf8, #2dd4bf); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Globe</span>
+          <span class="brand-anon">Anon</span><span class="brand-globe">Globe</span>
         </h1>
         <span id="user-location">You: Global 🌍</span>
       </div>
@@ -830,6 +895,47 @@
         <button class="btn-stay" id="exit-stay-btn">Stay</button>
         <button class="btn-out" id="exit-out-btn">Go Home</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Switch Chat Confirmation Modal -->
+  <div class="modal-overlay" id="switch-chat-modal">
+    <div class="modal-card" style="text-align:center;">
+      <h2>Leave current chat?</h2>
+      <p id="switch-chat-desc">Are you sure you want to leave this chat and start a new one?</p>
+      <div class="modal-btns">
+        <button class="btn-cancel" id="switch-cancel-btn">No, Stay</button>
+        <button class="btn-submit" id="switch-confirm-btn">Yes, Switch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remove Message Confirmation Modal -->
+  <div class="modal-overlay" id="remove-msg-modal">
+    <div class="modal-card" style="text-align:center;">
+      <h2>Remove message?</h2>
+      <p>This message will be permanently removed for both of you.</p>
+      <div class="modal-btns">
+        <button class="btn-cancel" id="remove-no-btn">No</button>
+        <button class="btn-submit" id="remove-yes-btn">Yes, Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messenger-style Long Press Overlay -->
+  <div id="msg-context-overlay">
+    <div class="ctx-reactions" id="ctx-reactions">
+      <span class="ctx-emoji" data-emoji="❤️">❤️</span>
+      <span class="ctx-emoji" data-emoji="😂">😂</span>
+      <span class="ctx-emoji" data-emoji="😢">😢</span>
+      <span class="ctx-emoji" data-emoji="😮">😮</span>
+      <span class="ctx-emoji" data-emoji="👍">👍</span>
+      <span class="ctx-emoji" data-emoji="😡">😡</span>
+    </div>
+    <div class="ctx-actions" id="ctx-actions">
+      <button class="ctx-btn" id="ctx-reply-btn">↩ Reply</button>
+      <button class="ctx-btn" id="ctx-edit-btn" style="display:none;">✏️ Edit</button>
+      <button class="ctx-btn danger" id="ctx-remove-btn" style="display:none;">🗑️ Remove</button>
     </div>
   </div>
 
@@ -1083,6 +1189,34 @@
     const btnStayTouch = document.getElementById("btn-stay-touch");
     const btnNoThanks = document.getElementById("btn-no-thanks");
 
+    // ===== Switch Chat Confirmation Logic =====
+    const switchModal = document.getElementById("switch-chat-modal");
+    const switchDesc = document.getElementById("switch-chat-desc");
+    const switchCancelBtn = document.getElementById("switch-cancel-btn");
+    const switchConfirmBtn = document.getElementById("switch-confirm-btn");
+    let pendingSwitchAction = null;
+
+    function confirmSwitchChat(friendName, onConfirm) {
+      if (isConnectedToPartner) {
+        switchDesc.textContent = `Are you sure you want to leave this chat and connect to ${friendName}?`;
+        pendingSwitchAction = onConfirm;
+        switchModal.classList.add("active");
+      } else {
+        onConfirm();
+      }
+    }
+
+    switchCancelBtn.onclick = () => {
+      switchModal.classList.remove("active");
+      pendingSwitchAction = null;
+    };
+
+    switchConfirmBtn.onclick = () => {
+      switchModal.classList.remove("active");
+      if (pendingSwitchAction) pendingSwitchAction();
+      pendingSwitchAction = null;
+    };
+
     const friendsModal = document.getElementById("friends-modal");
     function renderFriendsModal() {
       const list = getFriends();
@@ -1098,6 +1232,7 @@
         if (st === "online") stHtml = `<span class="f-status-online">🟢 Online</span>`;
         else if (st === "busy") stHtml = `<span class="f-status-busy">🟡 In a chat</span>`;
 
+        const isOffline = st === "offline";
         const div = document.createElement("div");
         div.className = "friend-item";
         div.innerHTML = `
@@ -1106,23 +1241,31 @@
             <div class="friend-country">${f.country || "Global 🌍"} • ${stHtml}</div>
           </div>
           <div class="friend-item-btns">
-            <button class="btn-fchat">Chat</button>
+            <button class="btn-fchat" ${isOffline ? "disabled" : ""}>${isOffline ? "Offline" : "Chat"}</button>
             <button class="btn-fdel">Remove</button>
           </div>
         `;
-        div.querySelector(".btn-fchat").onclick = () => {
-          friendsModal.classList.remove("active");
-          if (isConnectedToPartner && currentFriendId === f.id) {
-            addSysMsg(`💬 You are already chatting with ${f.nickname}!`, "back");
-            return;
-          }
-          gateScreen.classList.remove("active");
-          chatScreen.classList.add("active");
-          messagesDiv.innerHTML = "";
-          statusBar.textContent = `Calling ${f.nickname}...`;
-          addSysMsg(`Connecting to your friend ${f.nickname}...`);
-          socket.emit("start_friend_chat", { friendId: f.id, country: userCountry });
-        };
+        const chatBtn = div.querySelector(".btn-fchat");
+        if (!isOffline) {
+          chatBtn.onclick = () => {
+            friendsModal.classList.remove("active");
+            if (isConnectedToPartner && currentFriendId === f.id) {
+              addSysMsg(`💬 You are already chatting with ${f.nickname}!`, "back");
+              return;
+            }
+            confirmSwitchChat(f.nickname, () => {
+              if (isConnectedToPartner || isSearching) {
+                socket.emit("leave_chat");
+              }
+              gateScreen.classList.remove("active");
+              chatScreen.classList.add("active");
+              messagesDiv.innerHTML = "";
+              statusBar.textContent = `Calling ${f.nickname}...`;
+              addSysMsg(`Connecting to your friend ${f.nickname}...`);
+              socket.emit("start_friend_chat", { friendId: f.id, country: userCountry });
+            });
+          };
+        }
         div.querySelector(".btn-fdel").onclick = () => {
           if (confirm(`Remove ${f.nickname} from friends?`)) removeLocalFriend(f.id);
         };
@@ -1431,6 +1574,10 @@
     });
 
     socket.on("receive_reaction", ({ id, emoji }) => {
+      applyReactionToMessage(id, emoji);
+    });
+
+    function applyReactionToMessage(id, emoji) {
       const row = document.querySelector(`[data-id="${id}"]`);
       if (!row) return;
       let badge = row.querySelector(".reaction-badge");
@@ -1440,7 +1587,7 @@
         row.appendChild(badge);
       }
       badge.textContent = emoji;
-    });
+    }
 
     socket.on("partner_typing", isTyping => {
       typingEl.textContent = isTyping ? `${currentPartnerLabel} is typing...` : "";
@@ -1511,9 +1658,169 @@
       }
     });
 
+    // ===== Messenger-style Long Press + Drag-to-React + Edit + Remove =====
+    const ctxOverlay = document.getElementById("msg-context-overlay");
+    const ctxEmojis = Array.from(document.querySelectorAll(".ctx-emoji"));
+    const ctxReplyBtn = document.getElementById("ctx-reply-btn");
+    const ctxEditBtn = document.getElementById("ctx-edit-btn");
+    const ctxRemoveBtn = document.getElementById("ctx-remove-btn");
+
+    const removeModal = document.getElementById("remove-msg-modal");
+    const removeYesBtn = document.getElementById("remove-yes-btn");
+    const removeNoBtn = document.getElementById("remove-no-btn");
+
+    let activeMsgRow = null;
+    let activeMsgId = null;
+    let activeMsgText = "";
+    let activeMsgIsMine = false;
+    let editingMsgId = null;
+    let pressTimer = null;
+    let isDraggingReact = false;
+    let hoveredEmoji = null;
+
+    function openMsgContext(row, msgId, text, isMine) {
+      if (!row || row.querySelector(".bubble.removed")) return;
+      activeMsgRow = row;
+      activeMsgId = msgId;
+      activeMsgText = text;
+      activeMsgIsMine = isMine;
+      ctxEditBtn.style.display = isMine ? "inline-block" : "none";
+      ctxRemoveBtn.style.display = isMine ? "inline-block" : "none";
+      ctxOverlay.classList.add("active");
+      isDraggingReact = true;
+    }
+
+    function closeMsgContext() {
+      ctxOverlay.classList.remove("active");
+      ctxEmojis.forEach(e => e.classList.remove("hovered"));
+      hoveredEmoji = null;
+      isDraggingReact = false;
+    }
+
+    function selectReaction(emoji) {
+      if (activeMsgId && emoji) {
+        socket.emit("react_message", { id: activeMsgId, emoji });
+        applyReactionToMessage(activeMsgId, emoji);
+      }
+      closeMsgContext();
+    }
+
+    // আঙুল ঘুরিয়ে (Drag) রিঅ্যাকশন সিলেক্ট
+    document.addEventListener("touchmove", (e) => {
+      if (!isDraggingReact || !ctxOverlay.classList.contains("active")) return;
+      const touch = e.touches[0];
+      const el = document.elementFromPoint(touch.clientX, touch.clientY);
+      ctxEmojis.forEach(em => em.classList.remove("hovered"));
+      if (el && el.classList.contains("ctx-emoji")) {
+        el.classList.add("hovered");
+        hoveredEmoji = el.dataset.emoji;
+      } else {
+        hoveredEmoji = null;
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchend", () => {
+      clearTimeout(pressTimer);
+      if (isDraggingReact && hoveredEmoji) {
+        selectReaction(hoveredEmoji);
+      }
+      isDraggingReact = false;
+    });
+
+    // সরাসরি ইমোজি ক্লিক করেও রিঅ্যাকশন দেওয়া যাবে
+    ctxEmojis.forEach(em => {
+      em.addEventListener("click", () => selectReaction(em.dataset.emoji));
+    });
+
+    // ওভারলের বাইরে ক্লিক করলে বন্ধ হবে
+    ctxOverlay.addEventListener("click", (e) => {
+      if (e.target === ctxOverlay) closeMsgContext();
+    });
+
+    // Reply বাটন
+    ctxReplyBtn.onclick = () => {
+      if (activeMsgText) {
+        replyTo = activeMsgText.slice(0, 60);
+        document.getElementById("reply-text").textContent = "Replying to: " + replyTo;
+        document.getElementById("reply-preview").style.display = "flex";
+        msgInput.focus();
+      }
+      closeMsgContext();
+    };
+
+    // Edit বাটন
+    ctxEditBtn.onclick = () => {
+      if (!activeMsgRow || !activeMsgIsMine) return;
+      const textEl = activeMsgRow.querySelector(".msg-text");
+      if (textEl) {
+        msgInput.value = textEl.textContent.trim();
+        msgInput.focus();
+        editingMsgId = activeMsgId;
+        sendBtn.textContent = "Save";
+      }
+      closeMsgContext();
+    };
+
+    // Remove বাটন + Confirmation পপআপ
+    ctxRemoveBtn.onclick = () => {
+      ctxOverlay.classList.remove("active");
+      removeModal.classList.add("active");
+    };
+    removeNoBtn.onclick = () => {
+      removeModal.classList.remove("active");
+    };
+    removeYesBtn.onclick = () => {
+      if (activeMsgId) {
+        socket.emit("remove_message", { id: activeMsgId });
+        markMessageRemoved(activeMsgId);
+      }
+      removeModal.classList.remove("active");
+    };
+
+    function markMessageRemoved(id) {
+      const row = document.querySelector(`[data-id="${id}"]`);
+      if (!row) return;
+      const bubble = row.querySelector(".bubble");
+      if (bubble) {
+        bubble.classList.add("removed");
+        bubble.textContent = "Message removed";
+      }
+      const badge = row.querySelector(".reaction-badge");
+      if (badge) badge.remove();
+    }
+
+    function markMessageEdited(id, newText) {
+      const row = document.querySelector(`[data-id="${id}"]`);
+      if (!row) return;
+      const textEl = row.querySelector(".msg-text");
+      if (textEl) {
+        textEl.textContent = newText;
+        if (!row.querySelector(".edited-tag")) {
+          const tag = document.createElement("span");
+          tag.className = "edited-tag";
+          tag.textContent = "(edited)";
+          textEl.parentNode.appendChild(tag);
+        }
+      }
+    }
+
+    socket.on("message_edited", ({ id, text }) => markMessageEdited(id, text));
+    socket.on("message_removed", ({ id }) => markMessageRemoved(id));
+
     function sendMessage() {
       const text = msgInput.value.trim();
       if (!text || !isConnectedToPartner) return;
+
+      if (editingMsgId) {
+        socket.emit("edit_message", { id: editingMsgId, text });
+        markMessageEdited(editingMsgId, text);
+        editingMsgId = null;
+        sendBtn.textContent = "Send";
+        msgInput.value = "";
+        socket.emit("typing", false);
+        return;
+      }
+
       const msg = {
         id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
         text,
@@ -1564,59 +1871,36 @@
         bubble.appendChild(rq);
       }
       const textNode = document.createElement("div");
+      textNode.className = "msg-text";
       textNode.textContent = msg.text;
       bubble.appendChild(textNode);
 
-      const actions = document.createElement("div");
-      actions.className = "msg-actions";
-      ["❤️", "😂", "😢", "😮", "👍", "😡"].forEach(emoji => {
-        const btn = document.createElement("button");
-        btn.textContent = emoji;
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          socket.emit("react_message", { id: msg.id, emoji });
-          let badge = row.querySelector(".reaction-badge");
-          if (!badge) {
-            badge = document.createElement("div");
-            badge.className = "reaction-badge";
-            row.appendChild(badge);
-          }
-          badge.textContent = emoji;
-          row.classList.remove("show-actions");
-        };
-        actions.appendChild(btn);
-      });
-
-      const replyBtn = document.createElement("button");
-      replyBtn.textContent = "↩";
-      replyBtn.onclick = (e) => {
-        e.stopPropagation();
-        replyTo = msg.text.slice(0, 60);
-        document.getElementById("reply-text").textContent = "Replying to: " + replyTo;
-        document.getElementById("reply-preview").style.display = "flex";
-        row.classList.remove("show-actions");
-        msgInput.focus();
-      };
-      actions.appendChild(replyBtn);
-
-      bubble.onclick = () => {
-        document.querySelectorAll(".msg-row.show-actions").forEach(el => {
-          if (el !== row) el.classList.remove("show-actions");
-        });
-        row.classList.toggle("show-actions");
-      };
-
+      // Long Press (মোবাইল ও ডেস্কটপ) + Swipe to Reply
       let startX = 0, currentX = 0;
-      bubble.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      bubble.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          openMsgContext(row, msg.id, msg.text, sender === "me");
+        }, 350);
+      }, { passive: true });
+
       bubble.addEventListener("touchmove", (e) => {
         currentX = e.touches[0].clientX - startX;
-        if (currentX > 0 && currentX < 65) bubble.style.transform = `translateX(${currentX}px)`;
+        if (Math.abs(currentX) > 10) {
+          clearTimeout(pressTimer);
+        }
+        if (!isDraggingReact && currentX > 0 && currentX < 65) {
+          bubble.style.transform = `translateX(${currentX}px)`;
+        }
       }, { passive: true });
+
       bubble.addEventListener("touchend", () => {
+        clearTimeout(pressTimer);
         bubble.style.transition = "transform 0.2s";
         bubble.style.transform = "translateX(0px)";
         setTimeout(() => bubble.style.transition = "", 200);
-        if (currentX > 45) {
+        if (!isDraggingReact && currentX > 45) {
           replyTo = msg.text.slice(0, 60);
           document.getElementById("reply-text").textContent = "Replying to: " + replyTo;
           document.getElementById("reply-preview").style.display = "flex";
@@ -1625,8 +1909,13 @@
         currentX = 0;
       });
 
+      // ডেস্কটপের জন্য মাউস রাইট-ক্লিক (Context menu)
+      bubble.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        openMsgContext(row, msg.id, msg.text, sender === "me");
+      });
+
       row.appendChild(bubble);
-      row.appendChild(actions);
 
       if (sender === "me") {
         const status = document.createElement("div");
