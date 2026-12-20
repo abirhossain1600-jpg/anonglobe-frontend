@@ -1277,7 +1277,8 @@
 
     const gateScreen = document.getElementById("gate-screen");
     const chatScreen = document.getElementById("chat-screen");
-    const statusBar = document.getElementById("status-bar");
+       const statusBar = document.getElementById("status-text");
+    document.getElementById("chat-back-btn").onclick = () => openExitModal("chat");
     const messagesDiv = document.getElementById("messages");
     const msgInput = document.getElementById("msg-input");
     const sendBtn = document.getElementById("send-btn");
