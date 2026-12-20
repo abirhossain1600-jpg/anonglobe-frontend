@@ -521,16 +521,48 @@
     }
     #reply-preview button { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; }
 
-    /* Input Bar */
+    /* Input Bar (একদম নিচে নামানো) */
     .input-bar {
       background: var(--surface);
-      padding: 10px 12px 65px 12px;
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;
       display: flex;
       gap: 8px;
       align-items: center;
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
+
+    /* Status bar এর ভেতরে Back বাটন */
+    #status-bar {
+      background: var(--surface-status);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 38px;
+    }
+    .chat-back-btn {
+      position: absolute;
+      left: 10px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .chat-back-btn:active { transform: scale(0.94); }
+
 
     .btn-next {
       background: var(--danger);
