@@ -1239,7 +1239,7 @@
         div.innerHTML = `
           <div>
             <div class="friend-name">${f.nickname}</div>
-            <div class="friend-country">${f.country || "Global 🌍"} • ${stHtml}</div>
+            <div class="friend-country" style="flex-wrap:nowrap; white-space:nowrap;">${f.country || "Global 🌍"} ${stHtml}</div>
           </div>
           <div class="friend-item-btns">
             <button class="btn-fchat" ${isOffline ? "disabled" : ""}>${isOffline ? "Offline" : "Chat"}</button>
