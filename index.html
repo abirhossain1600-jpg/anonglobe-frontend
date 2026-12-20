@@ -963,6 +963,18 @@
     </div>
   </div>
 
+  <!-- Incoming Friend Chat Request Modal -->
+  <div class="modal-overlay" id="friend-req-modal" style="z-index: 300;">
+    <div class="modal-card" style="text-align:center;">
+      <h2>👋 Chat Request</h2>
+      <p id="friend-req-desc">Your friend wants to chat with you!</p>
+      <div class="modal-btns">
+        <button class="btn-cancel" id="friend-req-ignore-btn">Ignore</button>
+        <button class="btn-save" id="friend-req-accept-btn">Accept</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Messenger-style Long Press Overlay -->
   <div id="msg-context-overlay">
     <div class="ctx-reactions" id="ctx-reactions">
@@ -1149,10 +1161,13 @@
     }
     updateFriendBadge();
 
-    function removeLocalFriend(friendId) {
+    function removeLocalFriend(friendId, notifyServer = true) {
       const updated = getFriends().filter(f => f.id !== friendId);
       saveFriendsList(updated);
       renderFriendsModal();
+      if (notifyServer && socket && socket.connected) {
+        socket.emit("unfriend_user", { friendId });
+      }
     }
 
     function refreshPartnerLabels() {
@@ -1175,6 +1190,13 @@
     // Connect socket
     const connBanner = document.getElementById("conn-banner");
     const socket = io(SOCKET_URL, { auth: { clientId } });
+
+    socket.on("removed_by_friend", ({ friendId }) => {
+      if (getFriends().some(f => f.id === friendId)) {
+        removeLocalFriend(friendId, false);
+        addSysMsg("A friend removed you from their friends list.", "warn");
+      }
+    });
 
     function setCountryDisplay(code, name) {
       if (!code) return;
@@ -1384,6 +1406,60 @@
       statusBar.textContent = message;
     });
 
+    // ===== Incoming Friend Request Popup Logic =====
+    const friendReqModal = document.getElementById("friend-req-modal");
+    const friendReqDesc = document.getElementById("friend-req-desc");
+    const friendReqIgnoreBtn = document.getElementById("friend-req-ignore-btn");
+    const friendReqAcceptBtn = document.getElementById("friend-req-accept-btn");
+    let pendingReqFromId = null;
+    let pendingReqName = "Your friend";
+
+    socket.on("friend_request_sent", () => {
+      addSysMsg("📩 Chat request sent! Waiting for your friend to accept...");
+    });
+
+    socket.on("friend_request_declined", ({ message }) => {
+      addSysMsg(`⏳ ${message || "Your friend is currently busy."}`, "away");
+      statusBar.textContent = "Friend is currently busy.";
+    });
+
+    socket.on("incoming_friend_request", ({ fromId }) => {
+      const saved = getFriends().find(f => f.id === fromId);
+      pendingReqFromId = fromId;
+      pendingReqName = saved ? saved.nickname : "Your friend";
+      friendReqDesc.textContent = `${pendingReqName} wants to chat with you!`;
+      friendReqModal.classList.add("active");
+      playSound("message");
+    });
+
+    friendReqIgnoreBtn.onclick = () => {
+      friendReqModal.classList.remove("active");
+      if (pendingReqFromId) {
+        socket.emit("respond_friend_request", { fromId: pendingReqFromId, accept: false });
+      }
+      pendingReqFromId = null;
+    };
+
+    friendReqAcceptBtn.onclick = () => {
+      friendReqModal.classList.remove("active");
+      if (!pendingReqFromId) return;
+      const targetId = pendingReqFromId;
+      const targetName = pendingReqName;
+      pendingReqFromId = null;
+
+      if (isConnectedToPartner) {
+        switchDesc.textContent = `Are you sure you want to leave the current chat and talk to ${targetName}?`;
+        pendingSwitchAction = () => {
+          socket.emit("respond_friend_request", { fromId: targetId, accept: true });
+        };
+        switchModal.classList.add("active");
+      } else {
+        gateScreen.classList.remove("active");
+        chatScreen.classList.add("active");
+        socket.emit("respond_friend_request", { fromId: targetId, accept: true });
+      }
+    };
+
     function formatBanEndDate(ts) {
       try {
         return new Date(ts).toLocaleString("en-US", {
@@ -1526,16 +1602,19 @@
     socket.on("matched", ({ partnerCountry, isFriend, partnerId }) => {
       isSearching = false;
       isConnectedToPartner = true;
-      isFriendChat = Boolean(isFriend);
       currentFriendId = partnerId || null;
+
+      // Find দিয়ে ম্যাচ হলেও যদি আগে থেকে ফ্রেন্ড লিস্টে থাকে, তবে ফ্রেন্ড হিসেবে দেখাবে
+      const savedFriend = getFriends().find(f => f.id === partnerId);
+      isFriendChat = Boolean(isFriend || savedFriend);
+
       friendOfferCard.classList.remove("show");
       partnerCountryName = partnerCountry || "Global 🌍";
       messagesDiv.innerHTML = "";
       typingEl.textContent = "";
 
       if (isFriendChat) {
-        const saved = getFriends().find(f => f.id === partnerId);
-        currentPartnerLabel = saved ? saved.nickname : "Friend";
+        currentPartnerLabel = savedFriend ? savedFriend.nickname : "Friend";
         statusBar.textContent = `👥 Chatting with ${currentPartnerLabel}`;
         addSysMsg(`You are now chatting with your friend ${currentPartnerLabel}. Social links allowed; phone numbers blocked.`, "back");
       } else {
@@ -1779,10 +1858,11 @@
       if (e.target === ctxOverlay) closeMsgContext();
     });
 
-    // Reply বাটন
+    // Reply বাটন (Edited মেসেজের নতুন লেখা নেবে)
     ctxReplyBtn.onclick = () => {
-      if (activeMsgText) {
-        replyTo = activeMsgText.slice(0, 60);
+      const currentText = activeMsgRow ? (activeMsgRow.querySelector(".msg-text")?.textContent || activeMsgText) : activeMsgText;
+      if (currentText) {
+        replyTo = currentText.slice(0, 60);
         document.getElementById("reply-text").textContent = "Replying to: " + replyTo;
         document.getElementById("reply-preview").style.display = "flex";
         msgInput.focus();
@@ -1974,7 +2054,7 @@
         startX = e.touches[0].clientX;
         clearTimeout(pressTimer);
         pressTimer = setTimeout(() => {
-          openMsgContext(row, msg.id, msg.text, sender === "me");
+          openMsgContext(row, msg.id, textNode.textContent, sender === "me");
         }, 350);
       }, { passive: true });
 
@@ -1994,7 +2074,7 @@
         bubble.style.transform = "translateX(0px)";
         setTimeout(() => bubble.style.transition = "", 200);
         if (!isDraggingReact && currentX > 45) {
-          replyTo = msg.text.slice(0, 60);
+          replyTo = textNode.textContent.slice(0, 60);
           document.getElementById("reply-text").textContent = "Replying to: " + replyTo;
           document.getElementById("reply-preview").style.display = "flex";
           msgInput.focus();
@@ -2005,7 +2085,7 @@
       // ডেস্কটপের জন্য মাউস রাইট-ক্লিক (Context menu)
       bubble.addEventListener("contextmenu", (e) => {
         e.preventDefault();
-        openMsgContext(row, msg.id, msg.text, sender === "me");
+        openMsgContext(row, msg.id, textNode.textContent, sender === "me");
       });
 
       row.appendChild(bubble);
