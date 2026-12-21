@@ -2472,12 +2472,12 @@
         }, 350);
       }, { passive: true });
 
-      bubble.addEventListener("touchmove", (e) => {
+            bubble.addEventListener("touchmove", (e) => {
         currentX = e.touches[0].clientX - startX;
         if (Math.abs(currentX) > 10) {
           clearTimeout(pressTimer);
         }
-        if (!isDraggingReact && currentX > 0 && currentX < 65 && !bubble.classList.contains("removed")) {
+        if (!isDraggingReact && Math.abs(currentX) > 0 && Math.abs(currentX) < 65 && !bubble.classList.contains("removed")) {
           bubble.style.transform = `translateX(${currentX}px)`;
         }
       }, { passive: true });
@@ -2487,7 +2487,7 @@
         bubble.style.transition = "transform 0.2s";
         bubble.style.transform = "translateX(0px)";
         setTimeout(() => bubble.style.transition = "", 200);
-        if (!isDraggingReact && currentX > 45) {
+        if (!isDraggingReact && Math.abs(currentX) > 45) {
           if (bubble.classList.contains("removed")) {
             currentX = 0;
             return;
@@ -2500,6 +2500,7 @@
         }
         currentX = 0;
       });
+
 
       // ডেস্কটপের জন্য মাউস রাইট-ক্লিক (Context menu)
       bubble.addEventListener("contextmenu", (e) => {
