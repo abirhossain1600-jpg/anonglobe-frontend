@@ -2273,36 +2273,28 @@
     const exitStayBtn = document.getElementById("exit-stay-btn");
     const exitOutBtn = document.getElementById("exit-out-btn");
 
-        let allowRealExit = false;
-    history.pushState({ page: "home" }, "", window.location.href);
-
-    function openExitModal(mode) {
+            function openExitModal(mode) {
       if (mode === "chat") {
         exitTitle.textContent = "Leave this chat?";
         exitDesc.textContent = "Are you sure you want to leave and return to the home page?";
         exitOutBtn.textContent = "Go Home";
         exitOutBtn.dataset.action = "home";
-      } else {
-        exitTitle.textContent = "Exit AnonGlobe?";
-        exitDesc.textContent = "Do you want to stay on AnonGlobe or leave the site?";
-        exitOutBtn.textContent = "Exit";
-        exitOutBtn.dataset.action = "exit";
+        exitModal.classList.add("active");
       }
-      exitModal.classList.add("active");
     }
 
+    // শুধু চ্যাট স্ক্রিনে থাকলেই ব্যাক বাটন আটকাবে
     window.addEventListener("popstate", () => {
-      if (allowRealExit) return;
       if (chatScreen.classList.contains("active")) {
         openExitModal("chat");
-      } else {
-        openExitModal("home");
       }
     });
 
     exitStayBtn.onclick = () => {
       exitModal.classList.remove("active");
-      history.pushState({ page: chatScreen.classList.contains("active") ? "chat" : "home" }, "", window.location.href);
+      if (chatScreen.classList.contains("active")) {
+        history.pushState({ page: "chat" }, "", window.location.href);
+      }
     };
 
     exitOutBtn.onclick = () => {
@@ -2322,13 +2314,9 @@
         reportBtn.style.display = "none";
         chatScreen.classList.remove("active");
         gateScreen.classList.add("active");
-        history.pushState({ page: "home" }, "", window.location.href);
-      } else {
-        allowRealExit = true;
-        history.go(-2);
+        // হোম পেজে আসার পর কোনো pushState দেওয়া হচ্ছে না, তাই এরপর ব্যাক চাপলেই সরাসরি বের হয়ে যাবে
       }
     };
-
   </script>
 </body>
 </html>
