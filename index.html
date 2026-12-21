@@ -1218,18 +1218,31 @@
     <div class="ctx-reactions" id="ctx-reactions">
       <span class="ctx-emoji" data-emoji="❤️">❤️</span>
       <span class="ctx-emoji" data-emoji="😂">😂</span>
-      <span class="ctx-emoji" data-emoji="😢">😢</span>
       <span class="ctx-emoji" data-emoji="😮">😮</span>
-      <span class="ctx-emoji" data-emoji="👍">👍</span>
+      <span class="ctx-emoji" data-emoji="😢">😢</span>
       <span class="ctx-emoji" data-emoji="😡">😡</span>
+      <span class="ctx-emoji" data-emoji="👍">👍</span>
     </div>
     <div class="ctx-actions" id="ctx-actions">
-      <button class="ctx-btn" id="ctx-reply-btn">↩ Reply</button>
-      <button class="ctx-btn" id="ctx-copy-btn">📋 Copy</button>
-      <button class="ctx-btn" id="ctx-edit-btn" style="display:none;">✏️ Edit</button>
-      <button class="ctx-btn danger" id="ctx-remove-btn" style="display:none;">🗑️ Remove</button>
+      <button class="ctx-btn" id="ctx-reply-btn">↩<span>Reply</span></button>
+      <button class="ctx-btn" id="ctx-copy-btn">📋<span>Copy</span></button>
+      <button class="ctx-btn" id="ctx-edit-btn" style="display:none;">✏️<span>Edit</span></button>
+      <button class="ctx-btn danger" id="ctx-remove-btn" style="display:none;">🗑️<span>Delete</span></button>
     </div>
   </div>
+
+  <!-- Messenger-style Reactions List Popup -->
+  <div class="modal-overlay" id="reactions-modal">
+    <div class="modal-card">
+      <div class="react-detail-head">
+        <h3>Reactions</h3>
+        <button class="react-close-x" id="close-reactions-btn">✕</button>
+      </div>
+      <div id="reactions-list-body"></div>
+      <div class="react-tabs" id="reactions-tabs"></div>
+    </div>
+  </div>
+
 
   <!-- Full-Screen Pro Ban Overlay -->
   <div id="ban-overlay">
