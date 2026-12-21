@@ -2073,6 +2073,16 @@
       clearTimeout(typingTimeout);
       typingTimeout = setTimeout(() => socket.emit("typing", false), 1500);
     });
+    msgInput.addEventListener("focus", () => {
+      setTimeout(() => {
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }, 250);
+    });
+    window.addEventListener("resize", () => {
+      if (isConnectedToPartner) {
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }
+    });
 
     function addSysMsg(text, type = "") {
       const div = document.createElement("div");
