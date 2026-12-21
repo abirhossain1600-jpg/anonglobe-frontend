@@ -1403,6 +1403,7 @@
               }
               gateScreen.classList.remove("active");
               chatScreen.classList.add("active");
+              history.pushState({ page: "chat" }, "", window.location.href);
               messagesDiv.innerHTML = "";
               statusBar.textContent = `Calling ${f.nickname}...`;
               addSysMsg(`Connecting to your friend ${f.nickname}...`);
@@ -1536,6 +1537,7 @@
       } else {
         gateScreen.classList.remove("active");
         chatScreen.classList.add("active");
+        history.pushState({ page: "chat" }, "", window.location.href);
         socket.emit("respond_friend_request", { fromId: targetId, accept: true });
       }
     };
@@ -1661,6 +1663,7 @@
       errEl.textContent = "";
       gateScreen.classList.remove("active");
       chatScreen.classList.add("active");
+      history.pushState({ page: "chat" }, "", window.location.href);
       findPartner();
     });
 
@@ -2273,7 +2276,7 @@
     const exitStayBtn = document.getElementById("exit-stay-btn");
     const exitOutBtn = document.getElementById("exit-out-btn");
 
-            function openExitModal(mode) {
+    function openExitModal(mode) {
       if (mode === "chat") {
         exitTitle.textContent = "Leave this chat?";
         exitDesc.textContent = "Are you sure you want to leave and return to the home page?";
