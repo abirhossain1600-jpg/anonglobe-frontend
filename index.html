@@ -387,7 +387,6 @@
     /* Chat Screen */
     #chat-screen { overflow: hidden; }
 
-    /* ১. Status bar (ওভারল্যাপ ফিক্স + Exit বাটন) */
     #status-bar {
       background: var(--surface-status);
       padding: 8px 12px;
@@ -502,25 +501,30 @@
       padding: 0 4px;
     }
 
-    /* ৩. Messenger-এর মতো Reaction পজিশন ও Seen স্ট্যাটাস */
     .bubble-wrap {
       position: relative;
       display: inline-flex;
       flex-direction: column;
       max-width: 100%;
     }
+
+    /* Messenger-style Reaction Badge (Multiple + Count) */
     .reaction-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       background: var(--surface-card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 0.75rem;
+      padding: 2px 7px;
+      font-size: 0.78rem;
       line-height: 1.25;
       align-self: flex-end;
       margin-top: -10px;
       margin-right: 4px;
       z-index: 2;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.32);
     }
     .msg-row.partner .reaction-badge {
       align-self: flex-start;
@@ -535,13 +539,8 @@
       padding: 0 4px;
       display: none;
     }
-    .msg-status.show-status {
-      display: block;
-    }
-    .msg-status.seen {
-      color: var(--accent-teal);
-      font-weight: 600;
-    }
+    .msg-status.show-status { display: block; }
+    .msg-status.seen { color: var(--accent-teal); font-weight: 600; }
 
     .bubble {
       padding: 10px 14px;
@@ -593,7 +592,6 @@
     }
     #reply-preview button { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; }
 
-    /* Input Bar (একদম নিচে নামানো) */
     .input-bar {
       background: var(--surface);
       padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;
@@ -712,180 +710,7 @@
     .btn-stay { flex: 1; background: #22c55e; color: #052e16; border: none; padding: 11px; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .btn-out { flex: 1; background: var(--danger); color: white; border: none; padding: 11px; border-radius: 10px; font-weight: 700; cursor: pointer; }
 
-    /* Messenger-style Long Press Overlay */
-    #msg-context-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(2px);
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      z-index: 500;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-    }
-    #msg-context-overlay.active { display: flex; }
-
-    .ctx-reactions {
-      display: flex;
-      gap: 6px;
-      background: var(--surface-card);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 999px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
-      margin-bottom: 12px;
-    }
-    .ctx-emoji {
-      font-size: 1.65rem;
-      padding: 4px 6px;
-      border-radius: 50%;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-    .ctx-emoji.hovered {
-      transform: scale(1.45) translateY(-8px);
-      background: rgba(56, 189, 248, 0.15);
-    }
-
-    .ctx-actions {
-      display: flex;
-      gap: 10px;
-      background: var(--surface-card);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
-    }
-    .ctx-btn {
-      background: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .ctx-btn.danger { color: #f87171; border-color: rgba(239,68,68,0.4); }
-
-    /* Full-Screen Ban Overlay */
-    #ban-overlay {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(180deg, #0b1615 0%, #070b14 100%);
-      color: #f8fafc;
-      display: none;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 24px 16px 40px;
-      overflow-y: auto;
-      z-index: 9999;
-    }
-    #ban-overlay.active { display: flex; }
-    .ban-container { width: 100%; max-width: 400px; text-align: center; }
-    .ban-heading { font-size: 1.15rem; color: #cbd5e1; font-weight: 500; margin-bottom: 18px; line-height: 1.4; }
-    .ban-reason-card { background: rgba(45, 22, 26, 0.72); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 16px; padding: 18px; text-align: left; margin-bottom: 18px; }
-    .ban-label { font-size: 0.72rem; letter-spacing: 0.9px; text-transform: uppercase; color: #94a3b8; margin-bottom: 6px; }
-    .ban-reason-title { color: #f87171; font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
-    .ban-reason-desc { color: #cbd5e1; font-size: 0.9rem; line-height: 1.4; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed rgba(248, 113, 113, 0.25); }
-    .ban-word-chip { display: inline-block; background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 4px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; word-break: break-word; }
-    .ban-warning-note { color: #fca5a5; font-size: 0.82rem; line-height: 1.35; }
-    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
-    .cd-box { background: rgba(15, 22, 38, 0.85); border: 1px solid #26334d; border-radius: 12px; padding: 12px 4px; }
-    .cd-num { font-size: 1.6rem; font-weight: 700; color: #f8fafc; line-height: 1.1; }
-    .cd-label { font-size: 0.65rem; color: #94a3b8; letter-spacing: 0.6px; margin-top: 4px; }
-    .ban-opens-text { color: #94a3b8; font-size: 0.84rem; margin-bottom: 16px; }
-    .ban-id-card { border: 1px dashed #334155; border-radius: 14px; padding: 14px; margin-bottom: 16px; background: rgba(15, 22, 38, 0.45); }
-    .ban-id-code { font-size: 1.35rem; font-weight: 800; letter-spacing: 1.5px; color: #f8fafc; margin: 4px 0 6px; }
-    .ban-id-sub { font-size: 0.78rem; color: #94a3b8; }
-    .btn-appeal-toggle { width: 100%; background: #10b981; color: #052e16; border: none; padding: 13px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
-    .btn-rules-toggle { width: 100%; background: transparent; color: #cbd5e1; border: 1px solid #334155; padding: 12px; border-radius: 999px; font-size: 0.9rem; cursor: pointer; margin-bottom: 14px; }
-    #appeal-section { display: none; text-align: left; margin-top: 8px; padding-top: 12px; border-top: 1px solid #1e293b; }
-    #appeal-section.show { display: block; }
-    #appeal-section label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 8px; }
-    #appeal-text { width: 100%; background: #0a101f; border: 1.5px solid #10b981; border-radius: 14px; color: #f8fafc; padding: 12px; font-size: 0.9rem; resize: vertical; min-height: 95px; outline: none; }
-    .appeal-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
-    #appeal-count { font-size: 0.8rem; color: #94a3b8; }
-    .btn-send-appeal { background: #10b981; color: #052e16; border: none; padding: 10px 20px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
-    .btn-send-appeal:disabled { opacity: 0.5; cursor: not-allowed; }
-    #appeal-status { font-size: 0.84rem; margin-top: 10px; text-align: center; color: #4ade80; }
-    .ban-bottom-note { font-size: 0.78rem; color: #64748b; margin-top: 18px; line-height: 1.45; }
-
-    /* Messenger-style Edit Label above bubble & Faded Old Bubbles */
-    .edited-tag {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-      padding: 0 6px;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .edited-tag:hover {
-      color: var(--text);
-    }
-    .edit-history-box {
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 4px;
-      width: 100%;
-    }
-    .edit-history-box.show {
-      display: flex;
-    }
-    .msg-row.me .edit-history-box {
-      align-items: flex-end;
-    }
-    .msg-row.partner .edit-history-box {
-      align-items: flex-start;
-    }
-    .old-bubble {
-      padding: 7px 12px;
-      border-radius: 16px;
-      font-size: 0.85rem;
-      line-height: 1.35;
-      background: rgba(37, 99, 235, 0.35);
-      color: rgba(255, 255, 255, 0.75);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      max-width: 100%;
-      word-wrap: break-word;
-    }
-    .msg-row.partner .old-bubble {
-      background: rgba(30, 41, 59, 0.55);
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-        /* Messenger-style Reaction Badge (Multiple + Count) */
-    .reaction-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: var(--surface-card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 7px;
-      font-size: 0.78rem;
-      line-height: 1.25;
-      align-self: flex-end;
-      margin-top: -10px;
-      margin-right: 4px;
-      z-index: 2;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.32);
-    }
-    .msg-row.partner .reaction-badge {
-      align-self: flex-start;
-      margin-left: 4px;
-      margin-right: 0;
-    }
-
-    /* Floating Emoji Bar + Bottom Sheet Actions */
+    /* Messenger-style Floating Emoji Bar + Bottom Sheet Actions */
     #msg-context-overlay {
       position: fixed;
       inset: 0;
@@ -919,7 +744,6 @@
       cursor: pointer;
       transition: transform 0.14s ease, background 0.14s ease;
     }
-    /* নিজের দেওয়া আগের রিঅ্যাকশন হাইলাইট (Messenger-এর মতো) */
     .ctx-emoji.active-react {
       background: rgba(56, 189, 248, 0.28);
       box-shadow: inset 0 0 0 1.5px #38bdf8;
@@ -1020,7 +844,88 @@
       border-color: #38bdf8;
       color: var(--text);
     }
-    
+
+    /* Full-Screen Ban Overlay */
+    #ban-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #0b1615 0%, #070b14 100%);
+      color: #f8fafc;
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 40px;
+      overflow-y: auto;
+      z-index: 9999;
+    }
+    #ban-overlay.active { display: flex; }
+    .ban-container { width: 100%; max-width: 400px; text-align: center; }
+    .ban-heading { font-size: 1.15rem; color: #cbd5e1; font-weight: 500; margin-bottom: 18px; line-height: 1.4; }
+    .ban-reason-card { background: rgba(45, 22, 26, 0.72); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 16px; padding: 18px; text-align: left; margin-bottom: 18px; }
+    .ban-label { font-size: 0.72rem; letter-spacing: 0.9px; text-transform: uppercase; color: #94a3b8; margin-bottom: 6px; }
+    .ban-reason-title { color: #f87171; font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+    .ban-reason-desc { color: #cbd5e1; font-size: 0.9rem; line-height: 1.4; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed rgba(248, 113, 113, 0.25); }
+    .ban-word-chip { display: inline-block; background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 4px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; word-break: break-word; }
+    .ban-warning-note { color: #fca5a5; font-size: 0.82rem; line-height: 1.35; }
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .cd-box { background: rgba(15, 22, 38, 0.85); border: 1px solid #26334d; border-radius: 12px; padding: 12px 4px; }
+    .cd-num { font-size: 1.6rem; font-weight: 700; color: #f8fafc; line-height: 1.1; }
+    .cd-label { font-size: 0.65rem; color: #94a3b8; letter-spacing: 0.6px; margin-top: 4px; }
+    .ban-opens-text { color: #94a3b8; font-size: 0.84rem; margin-bottom: 16px; }
+    .ban-id-card { border: 1px dashed #334155; border-radius: 14px; padding: 14px; margin-bottom: 16px; background: rgba(15, 22, 38, 0.45); }
+    .ban-id-code { font-size: 1.35rem; font-weight: 800; letter-spacing: 1.5px; color: #f8fafc; margin: 4px 0 6px; }
+    .ban-id-sub { font-size: 0.78rem; color: #94a3b8; }
+    .btn-appeal-toggle { width: 100%; background: #10b981; color: #052e16; border: none; padding: 13px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+    .btn-rules-toggle { width: 100%; background: transparent; color: #cbd5e1; border: 1px solid #334155; padding: 12px; border-radius: 999px; font-size: 0.9rem; cursor: pointer; margin-bottom: 14px; }
+    #appeal-section { display: none; text-align: left; margin-top: 8px; padding-top: 12px; border-top: 1px solid #1e293b; }
+    #appeal-section.show { display: block; }
+    #appeal-section label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 8px; }
+    #appeal-text { width: 100%; background: #0a101f; border: 1.5px solid #10b981; border-radius: 14px; color: #f8fafc; padding: 12px; font-size: 0.9rem; resize: vertical; min-height: 95px; outline: none; }
+    .appeal-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    #appeal-count { font-size: 0.8rem; color: #94a3b8; }
+    .btn-send-appeal { background: #10b981; color: #052e16; border: none; padding: 10px 20px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .btn-send-appeal:disabled { opacity: 0.5; cursor: not-allowed; }
+    #appeal-status { font-size: 0.84rem; margin-top: 10px; text-align: center; color: #4ade80; }
+    .ban-bottom-note { font-size: 0.78rem; color: #64748b; margin-top: 18px; line-height: 1.45; }
+
+    /* Messenger-style Edit Label above bubble & Faded Old Bubbles */
+    .edited-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      padding: 0 6px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .edited-tag:hover { color: var(--text); }
+    .edit-history-box {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 4px;
+      width: 100%;
+    }
+    .edit-history-box.show { display: flex; }
+    .msg-row.me .edit-history-box { align-items: flex-end; }
+    .msg-row.partner .edit-history-box { align-items: flex-start; }
+    .old-bubble {
+      padding: 7px 12px;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      line-height: 1.35;
+      background: rgba(37, 99, 235, 0.35);
+      color: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      max-width: 100%;
+      word-wrap: break-word;
+    }
+    .msg-row.partner .old-bubble {
+      background: rgba(30, 41, 59, 0.55);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -1242,7 +1147,6 @@
       <div class="react-tabs" id="reactions-tabs"></div>
     </div>
   </div>
-
 
   <!-- Full-Screen Pro Ban Overlay -->
   <div id="ban-overlay">
@@ -1677,9 +1581,8 @@
       statusBar.textContent = "Friend is currently busy.";
     });
 
-            socket.on("incoming_friend_request", ({ fromId }) => {
+    socket.on("incoming_friend_request", ({ fromId }) => {
       const saved = getFriends().find(f => f.id === fromId);
-      // যদি সে তোমার ফ্রেন্ড লিস্টে না থাকে, তবে তাকে জানিয়ে দেবে যে তুমি তাকে আনফ্রেন্ড করেছো
       if (!saved) {
         socket.emit("respond_friend_request", { fromId, accept: false, unfriended: true });
         return;
@@ -1865,7 +1768,6 @@
       isConnectedToPartner = true;
       currentFriendId = partnerId || null;
 
-      // Find দিয়ে ম্যাচ হলেও যদি আগে থেকে ফ্রেন্ড লিস্টে থাকে, তবে ফ্রেন্ড হিসেবে দেখাবে
       const savedFriend = getFriends().find(f => f.id === partnerId);
       isFriendChat = Boolean(isFriend || savedFriend);
 
@@ -1970,7 +1872,7 @@
       updateLatestStatus();
     });
 
-        // প্রতিটি মেসেজের জন্য আলাদা আলাদা { me: emoji|null, partner: emoji|null }
+    // প্রতিটি মেসেজের জন্য আলাদা আলাদা { me: emoji|null, partner: emoji|null }
     const messageReactions = new Map();
 
     socket.on("receive_reaction", ({ id, emoji }) => {
@@ -2066,7 +1968,6 @@
       reactionsModal.classList.add("active");
     }
 
-
     socket.on("partner_typing", isTyping => {
       typingEl.textContent = isTyping ? `${currentPartnerLabel} is typing...` : "";
     });
@@ -2145,6 +2046,7 @@
 
     // ===== Messenger-style Long Press + Drag-to-React + Edit + Remove =====
     const ctxOverlay = document.getElementById("msg-context-overlay");
+    const ctxReactionsBar = document.getElementById("ctx-reactions");
     const ctxEmojis = Array.from(document.querySelectorAll(".ctx-emoji"));
     const ctxReplyBtn = document.getElementById("ctx-reply-btn");
     const ctxEditBtn = document.getElementById("ctx-edit-btn");
@@ -2163,8 +2065,6 @@
     let isDraggingReact = false;
     let hoveredEmoji = null;
 
-        const ctxReactionsBar = document.getElementById("ctx-reactions");
-
     function openMsgContext(row, msgId, text, isMine) {
       if (!row || row.querySelector(".bubble.removed")) return;
       activeMsgRow = row;
@@ -2174,26 +2074,31 @@
       ctxEditBtn.style.display = isMine ? "flex" : "none";
       ctxRemoveBtn.style.display = isMine ? "flex" : "none";
 
-      // নিজের দেওয়া রিঅ্যাকশনটি বোল্ট/হাইলাইট করা
       const myReact = (messageReactions.get(msgId) || {}).me;
       ctxEmojis.forEach(em => {
         em.classList.toggle("active-react", em.dataset.emoji === myReact);
         em.classList.remove("hovered");
       });
 
-      // ইমোজি বারটি মেসেজের ঠিক ওপরে পজিশন করা
       const rect = row.getBoundingClientRect();
       const topPos = Math.max(70, rect.top - 58);
       ctxReactionsBar.style.top = `${topPos}px`;
 
+      hoveredEmoji = null;
       ctxOverlay.classList.add("active");
       isDraggingReact = true;
+    }
+
+    function closeMsgContext() {
+      ctxOverlay.classList.remove("active");
+      ctxEmojis.forEach(e => e.classList.remove("hovered"));
+      hoveredEmoji = null;
+      isDraggingReact = false;
     }
 
     function selectReaction(emoji) {
       if (activeMsgId && emoji) {
         const currentMy = (messageReactions.get(activeMsgId) || {}).me;
-        // একই ইমোজিতে আবার ক্লিক করলে রিঅ্যাকশন উঠে যাবে
         const nextEmoji = currentMy === emoji ? null : emoji;
         socket.emit("react_message", { id: activeMsgId, emoji: nextEmoji });
         applyReactionToMessage(activeMsgId, nextEmoji, "me");
@@ -2201,9 +2106,10 @@
       closeMsgContext();
     }
 
-    // আঙুল ঘোরানো (বক্সের ৪৫px ওপরে-নিচে পর্যন্ত কাজ করবে, এর বাইরে গেলে সিলেক্ট হবে না)
+    // আঙুল চেপে ধরে ঘোরানো (বক্সের ৪৫px ওপরে-নিচে পর্যন্ত কাজ করবে)
     document.addEventListener("touchmove", (e) => {
       if (!isDraggingReact || !ctxOverlay.classList.contains("active")) return;
+      e.preventDefault();
       const touch = e.touches[0];
       const barRect = ctxReactionsBar.getBoundingClientRect();
       const marginY = 45;
@@ -2226,8 +2132,7 @@
           hoveredEmoji = closest.dataset.emoji;
         }
       }
-    }, { passive: true });
-
+    }, { passive: false });
 
     document.addEventListener("touchend", () => {
       clearTimeout(pressTimer);
@@ -2239,7 +2144,10 @@
 
     // সরাসরি ইমোজি ক্লিক করেও রিঅ্যাকশন দেওয়া যাবে
     ctxEmojis.forEach(em => {
-      em.addEventListener("click", () => selectReaction(em.dataset.emoji));
+      em.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectReaction(em.dataset.emoji);
+      });
     });
 
     // ওভারলের বাইরে ক্লিক করলে বন্ধ হবে
@@ -2247,7 +2155,7 @@
       if (e.target === ctxOverlay) closeMsgContext();
     });
 
-    // Reply বাটন (Edited মেসেজের নতুন লেখা নেবে)
+    // Reply বাটন
     ctxReplyBtn.onclick = () => {
       const currentText = activeMsgRow ? (activeMsgRow.querySelector(".msg-text")?.textContent || activeMsgText) : activeMsgText;
       if (currentText) {
@@ -2270,7 +2178,6 @@
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(textToCopy).catch(() => {});
         } else {
-          // পুরোনো ব্রাউজারের জন্য ব্যাকআপ
           const temp = document.createElement("textarea");
           temp.value = textToCopy;
           document.body.appendChild(temp);
@@ -2323,7 +2230,6 @@
         const badge = row.querySelector(".reaction-badge");
         if (badge) badge.remove();
       }
-      // এই মেসেজে আগে দেওয়া সব রিপ্লাইয়ের মেনশনেও "Message removed" দেখানো
       document.querySelectorAll(`.reply-quote[data-reply-id="${id}"]`).forEach(rq => {
         rq.textContent = "Message removed";
         rq.style.fontStyle = "italic";
@@ -2342,7 +2248,6 @@
 
       const wrap = row.querySelector(".bubble-wrap") || row;
 
-      // হিস্টোরি বক্স তৈরি (আগে না থাকলে)
       let historyBox = row.querySelector(".edit-history-box");
       if (!historyBox) {
         historyBox = document.createElement("div");
@@ -2350,16 +2255,13 @@
         row.insertBefore(historyBox, wrap);
       }
 
-      // পুরোনো মেসেজটি ছোট ঝাপসা বাবলের ভেতরে যোগ করা
       const oldBubble = document.createElement("div");
       oldBubble.className = "old-bubble";
       oldBubble.textContent = oldText;
       historyBox.appendChild(oldBubble);
 
-      // নতুন মেসেজ বসানো
       textEl.textContent = newText;
 
-      // মেসেজ বাবলের একদম উপরে "Edited" / "Hide edits" বাটন বসানো
       let tag = row.querySelector(".edited-tag");
       if (!tag) {
         tag = document.createElement("div");
@@ -2373,7 +2275,6 @@
         row.insertBefore(tag, historyBox);
       }
 
-      // এই মেসেজে আগে দেওয়া সব রিপ্লাইয়ের মেনশনেও নতুন লেখা আপডেট করা
       document.querySelectorAll(`.reply-quote[data-reply-id="${id}"]`).forEach(rq => {
         rq.textContent = newText.slice(0, 60);
       });
@@ -2462,7 +2363,7 @@
       textNode.textContent = msg.text;
       bubble.appendChild(textNode);
 
-      // Long Press (মোবাইল ও ডেস্কটপ) + Swipe to Reply
+      // Long Press (মোবাইল ও ডেস্কটপ) + Swipe to Reply (ডানে ও বামে দুই পাশেই)
       let startX = 0, currentX = 0;
       bubble.addEventListener("touchstart", (e) => {
         startX = e.touches[0].clientX;
@@ -2472,7 +2373,7 @@
         }, 350);
       }, { passive: true });
 
-            bubble.addEventListener("touchmove", (e) => {
+      bubble.addEventListener("touchmove", (e) => {
         currentX = e.touches[0].clientX - startX;
         if (Math.abs(currentX) > 10) {
           clearTimeout(pressTimer);
@@ -2501,8 +2402,7 @@
         currentX = 0;
       });
 
-
-      // ডেস্কটপের জন্য মাউস রাইট-ক্লিক (Context menu)
+      // ডেস্কটপের জন্য মাউস রাইট-ক্লিক
       bubble.addEventListener("contextmenu", (e) => {
         e.preventDefault();
         openMsgContext(row, msg.id, textNode.textContent, sender === "me");
@@ -2519,7 +2419,6 @@
         status.textContent = "Sent";
         row.appendChild(status);
 
-        // আগের মেসেজে ১ বার ক্লিক করলে Seen/Sent দেখাবে বা লুকাবে
         bubble.addEventListener("click", () => {
           const isShown = status.classList.toggle("show-status");
           status.dataset.manual = isShown ? "1" : "";
@@ -2570,7 +2469,6 @@
       }
     }
 
-    // শুধু চ্যাট স্ক্রিনে থাকলেই ব্যাক বাটন আটকাবে
     window.addEventListener("popstate", () => {
       if (chatScreen.classList.contains("active")) {
         openExitModal("chat");
@@ -2601,7 +2499,6 @@
         reportBtn.style.display = "none";
         chatScreen.classList.remove("active");
         gateScreen.classList.add("active");
-        // হোম পেজে আসার পর কোনো pushState দেওয়া হচ্ছে না, তাই এরপর ব্যাক চাপলেই সরাসরি বের হয়ে যাবে
       }
     };
   </script>
