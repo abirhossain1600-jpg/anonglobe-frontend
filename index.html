@@ -1504,11 +1504,11 @@
       statusBar.textContent = "Friend is currently busy.";
     });
 
-        socket.on("incoming_friend_request", ({ fromId }) => {
+            socket.on("incoming_friend_request", ({ fromId }) => {
       const saved = getFriends().find(f => f.id === fromId);
-      // যদি সে তোমার ফ্রেন্ড লিস্টে না থাকে, তবে রিকোয়েস্ট অটোমেটিক ইগনোর করবে
+      // যদি সে তোমার ফ্রেন্ড লিস্টে না থাকে, তবে তাকে জানিয়ে দেবে যে তুমি তাকে আনফ্রেন্ড করেছো
       if (!saved) {
-        socket.emit("respond_friend_request", { fromId, accept: false });
+        socket.emit("respond_friend_request", { fromId, accept: false, unfriended: true });
         return;
       }
       pendingReqFromId = fromId;
