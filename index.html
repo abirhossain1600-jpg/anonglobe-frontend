@@ -386,14 +386,60 @@
 
     /* Chat Screen */
     #chat-screen { overflow: hidden; }
+
+    /* ১. Status bar (ওভারল্যাপ ফিক্স + Exit বাটন) */
     #status-bar {
       background: var(--surface-status);
-      padding: 8px 16px;
-      font-size: 0.84rem;
+      padding: 8px 12px;
+      font-size: 0.82rem;
       color: var(--muted);
-      text-align: center;
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+    }
+    #status-text {
+      flex: 1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-right: 48px;
+    }
+    .chat-back-btn {
+      flex-shrink: 0;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+      padding: 4px 10px 4px 7px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .chat-back-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .chat-back-btn:active {
+      background: rgba(239, 68, 68, 0.28);
+      transform: scale(0.94);
+    }
+    body.light-mode .chat-back-btn {
+      background: rgba(220, 38, 38, 0.1);
+      border-color: rgba(220, 38, 38, 0.3);
+      color: #dc2626;
     }
 
     #messages {
@@ -456,13 +502,46 @@
       padding: 0 4px;
     }
 
+    /* ৩. Messenger-এর মতো Reaction পজিশন ও Seen স্ট্যাটাস */
+    .bubble-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      max-width: 100%;
+    }
+    .reaction-badge {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.75rem;
+      line-height: 1.25;
+      align-self: flex-end;
+      margin-top: -10px;
+      margin-right: 4px;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+    }
+    .msg-row.partner .reaction-badge {
+      align-self: flex-start;
+      margin-left: 4px;
+      margin-right: 0;
+    }
+
     .msg-status {
       font-size: 0.68rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
       padding: 0 4px;
+      display: none;
     }
-    .msg-status.seen { color: var(--accent-teal); font-weight: 600; }
+    .msg-status.show-status {
+      display: block;
+    }
+    .msg-status.seen {
+      color: var(--accent-teal);
+      font-weight: 600;
+    }
 
     .bubble {
       padding: 10px 14px;
@@ -494,16 +573,6 @@
       margin-bottom: 4px;
     }
 
-    .reaction-badge {
-      background: var(--surface-card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 0.75rem;
-      margin-top: -6px;
-      z-index: 2;
-    }
-
     #typing-indicator {
       font-size: 0.8rem;
       color: var(--accent-teal);
@@ -533,55 +602,6 @@
       align-items: center;
       border-top: 1px solid var(--border);
       flex-shrink: 0;
-    }
-
-    /* Status bar এর ভেতরে Back বাটন */
-    #status-bar {
-      background: var(--surface-status);
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      min-height: 38px;
-    }
-        .chat-back-btn {
-      position: absolute;
-      left: 10px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: #38bdf8;
-      padding: 4px 10px 4px 7px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.15s ease;
-    }
-    .chat-back-btn svg {
-      width: 15px;
-      height: 15px;
-      stroke: currentColor;
-      stroke-width: 2.5;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .chat-back-btn:active {
-      background: rgba(56, 189, 248, 0.25);
-      transform: scale(0.94);
-    }
-    body.light-mode .chat-back-btn {
-      background: rgba(37, 99, 235, 0.1);
-      border-color: rgba(37, 99, 235, 0.25);
-      color: #2563eb;
     }
 
     .btn-next {
@@ -909,13 +929,13 @@
 
   <!-- Chat Screen -->
   <section id="chat-screen" class="screen">
-        <div id="status-bar">
-            <button class="chat-back-btn" id="chat-back-btn" title="Go Home">
+    <div id="status-bar">
+      <button class="chat-back-btn" id="chat-back-btn" title="Exit Chat">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-        Back
-            </button>
+        Exit
+      </button>
       <span id="status-text">Press "Find" to connect with a random stranger...</span>
-        </div>
+    </div>
     <div id="messages"></div>
 
     <!-- Not Strangers Anymore Card -->
@@ -936,7 +956,7 @@
 
     <div class="input-bar">
       <button class="btn-next find" id="next-btn">Find</button>
-      <input type="text" id="msg-input" placeholder="Type a message..." disabled autocomplete="off" />
+      <input type="text" id="msg-input" placeholder="Type a message..." disabled autocomplete="off" autocorrect="on" inputmode="text" data-lpignore="true" />
       <button id="send-btn" disabled>Send</button>
     </div>
   </section>
@@ -1114,6 +1134,7 @@
     let isConnectedToPartner = false;
     let isSearching = false;
     let replyTo = null;
+    let replyToId = null;
     let typingTimeout = null;
     let soundEnabled = localStorage.getItem("anonglobe_sound") !== "off";
     let captchaSum = 0;
@@ -1300,7 +1321,7 @@
 
     const gateScreen = document.getElementById("gate-screen");
     const chatScreen = document.getElementById("chat-screen");
-       const statusBar = document.getElementById("status-text");
+    const statusBar = document.getElementById("status-text");
     document.getElementById("chat-back-btn").onclick = () => openExitModal("chat");
     const messagesDiv = document.getElementById("messages");
     const msgInput = document.getElementById("msg-input");
@@ -1746,11 +1767,26 @@
       }
     });
 
+    function updateLatestStatus() {
+      const myRows = Array.from(document.querySelectorAll(".msg-row.me"));
+      myRows.forEach((row, idx) => {
+        const st = row.querySelector(".msg-status");
+        if (!st) return;
+        const isLatest = idx === myRows.length - 1;
+        if (isLatest) {
+          st.classList.add("show-status");
+        } else if (!st.dataset.manual) {
+          st.classList.remove("show-status");
+        }
+      });
+    }
+
     socket.on("partner_seen", () => {
       document.querySelectorAll(".msg-row.me .msg-status").forEach(el => {
         el.textContent = "Seen";
         el.classList.add("seen");
       });
+      updateLatestStatus();
     });
 
     socket.on("receive_reaction", ({ id, emoji }) => {
@@ -1760,11 +1796,12 @@
     function applyReactionToMessage(id, emoji) {
       const row = document.querySelector(`[data-id="${id}"]`);
       if (!row) return;
-      let badge = row.querySelector(".reaction-badge");
+      const wrap = row.querySelector(".bubble-wrap") || row;
+      let badge = wrap.querySelector(".reaction-badge");
       if (!badge) {
         badge = document.createElement("div");
         badge.className = "reaction-badge";
-        row.appendChild(badge);
+        wrap.appendChild(badge);
       }
       badge.textContent = emoji;
     }
@@ -1809,6 +1846,13 @@
     });
 
     socket.on("warning", ({ message }) => addSysMsg(message, "warn"));
+    socket.on("message_blocked", ({ id }) => {
+      const row = document.querySelector(`[data-id="${id}"]`);
+      if (row) {
+        row.remove();
+        updateLatestStatus();
+      }
+    });
     socket.on("banned", (banData) => showBanOverlay(banData));
 
     function findPartner() {
@@ -1922,6 +1966,7 @@
       const currentText = activeMsgRow ? (activeMsgRow.querySelector(".msg-text")?.textContent || activeMsgText) : activeMsgText;
       if (currentText) {
         replyTo = currentText.slice(0, 60);
+        replyToId = activeMsgId;
         document.getElementById("reply-text").textContent = "Replying to: " + replyTo;
         document.getElementById("reply-preview").style.display = "flex";
         msgInput.focus();
@@ -1983,14 +2028,21 @@
 
     function markMessageRemoved(id) {
       const row = document.querySelector(`[data-id="${id}"]`);
-      if (!row) return;
-      const bubble = row.querySelector(".bubble");
-      if (bubble) {
-        bubble.classList.add("removed");
-        bubble.textContent = "Message removed";
+      if (row) {
+        const bubble = row.querySelector(".bubble");
+        if (bubble) {
+          bubble.classList.add("removed");
+          bubble.textContent = "Message removed";
+        }
+        const badge = row.querySelector(".reaction-badge");
+        if (badge) badge.remove();
       }
-      const badge = row.querySelector(".reaction-badge");
-      if (badge) badge.remove();
+      // এই মেসেজে আগে দেওয়া সব রিপ্লাইয়ের মেনশনেও "Message removed" দেখানো
+      document.querySelectorAll(`.reply-quote[data-reply-id="${id}"]`).forEach(rq => {
+        rq.textContent = "Message removed";
+        rq.style.fontStyle = "italic";
+        rq.style.opacity = "0.65";
+      });
     }
 
     function markMessageEdited(id, newText) {
@@ -2002,14 +2054,14 @@
       const oldText = textEl.textContent.trim();
       if (oldText === newText) return;
 
-      const bubble = row.querySelector(".bubble");
+      const wrap = row.querySelector(".bubble-wrap") || row;
 
       // হিস্টোরি বক্স তৈরি (আগে না থাকলে)
       let historyBox = row.querySelector(".edit-history-box");
       if (!historyBox) {
         historyBox = document.createElement("div");
         historyBox.className = "edit-history-box";
-        row.insertBefore(historyBox, bubble);
+        row.insertBefore(historyBox, wrap);
       }
 
       // পুরোনো মেসেজটি ছোট ঝাপসা বাবলের ভেতরে যোগ করা
@@ -2034,6 +2086,11 @@
         };
         row.insertBefore(tag, historyBox);
       }
+
+      // এই মেসেজে আগে দেওয়া সব রিপ্লাইয়ের মেনশনেও নতুন লেখা আপডেট করা
+      document.querySelectorAll(`.reply-quote[data-reply-id="${id}"]`).forEach(rq => {
+        rq.textContent = newText.slice(0, 60);
+      });
     }
 
     socket.on("message_edited", ({ id, text }) => markMessageEdited(id, text));
@@ -2056,7 +2113,8 @@
       const msg = {
         id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
         text,
-        replyTo
+        replyTo,
+        replyToId
       };
       socket.emit("send_message", msg);
       addMessage(msg, "me");
@@ -2110,6 +2168,7 @@
         const rq = document.createElement("div");
         rq.className = "reply-quote";
         rq.textContent = msg.replyTo;
+        if (msg.replyToId) rq.dataset.replyId = msg.replyToId;
         bubble.appendChild(rq);
       }
       const textNode = document.createElement("div");
@@ -2132,7 +2191,7 @@
         if (Math.abs(currentX) > 10) {
           clearTimeout(pressTimer);
         }
-        if (!isDraggingReact && currentX > 0 && currentX < 65) {
+        if (!isDraggingReact && currentX > 0 && currentX < 65 && !bubble.classList.contains("removed")) {
           bubble.style.transform = `translateX(${currentX}px)`;
         }
       }, { passive: true });
@@ -2143,7 +2202,12 @@
         bubble.style.transform = "translateX(0px)";
         setTimeout(() => bubble.style.transition = "", 200);
         if (!isDraggingReact && currentX > 45) {
+          if (bubble.classList.contains("removed")) {
+            currentX = 0;
+            return;
+          }
           replyTo = textNode.textContent.slice(0, 60);
+          replyToId = msg.id;
           document.getElementById("reply-text").textContent = "Replying to: " + replyTo;
           document.getElementById("reply-preview").style.display = "flex";
           msgInput.focus();
@@ -2157,21 +2221,32 @@
         openMsgContext(row, msg.id, textNode.textContent, sender === "me");
       });
 
-      row.appendChild(bubble);
+      const wrap = document.createElement("div");
+      wrap.className = "bubble-wrap";
+      wrap.appendChild(bubble);
+      row.appendChild(wrap);
 
       if (sender === "me") {
         const status = document.createElement("div");
         status.className = "msg-status";
         status.textContent = "Sent";
         row.appendChild(status);
+
+        // আগের মেসেজে ১ বার ক্লিক করলে Seen/Sent দেখাবে বা লুকাবে
+        bubble.addEventListener("click", () => {
+          const isShown = status.classList.toggle("show-status");
+          status.dataset.manual = isShown ? "1" : "";
+        });
       }
 
       messagesDiv.appendChild(row);
+      if (sender === "me") updateLatestStatus();
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
 
     function clearReply() {
       replyTo = null;
+      replyToId = null;
       document.getElementById("reply-preview").style.display = "none";
     }
     document.getElementById("cancel-reply").onclick = clearReply;
