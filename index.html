@@ -2163,46 +2163,71 @@
     let isDraggingReact = false;
     let hoveredEmoji = null;
 
+        const ctxReactionsBar = document.getElementById("ctx-reactions");
+
     function openMsgContext(row, msgId, text, isMine) {
       if (!row || row.querySelector(".bubble.removed")) return;
       activeMsgRow = row;
       activeMsgId = msgId;
       activeMsgText = text;
       activeMsgIsMine = isMine;
-      ctxEditBtn.style.display = isMine ? "inline-block" : "none";
-      ctxRemoveBtn.style.display = isMine ? "inline-block" : "none";
+      ctxEditBtn.style.display = isMine ? "flex" : "none";
+      ctxRemoveBtn.style.display = isMine ? "flex" : "none";
+
+      // নিজের দেওয়া রিঅ্যাকশনটি বোল্ট/হাইলাইট করা
+      const myReact = (messageReactions.get(msgId) || {}).me;
+      ctxEmojis.forEach(em => {
+        em.classList.toggle("active-react", em.dataset.emoji === myReact);
+        em.classList.remove("hovered");
+      });
+
+      // ইমোজি বারটি মেসেজের ঠিক ওপরে পজিশন করা
+      const rect = row.getBoundingClientRect();
+      const topPos = Math.max(70, rect.top - 58);
+      ctxReactionsBar.style.top = `${topPos}px`;
+
       ctxOverlay.classList.add("active");
       isDraggingReact = true;
     }
 
-    function closeMsgContext() {
-      ctxOverlay.classList.remove("active");
-      ctxEmojis.forEach(e => e.classList.remove("hovered"));
-      hoveredEmoji = null;
-      isDraggingReact = false;
-    }
-
     function selectReaction(emoji) {
       if (activeMsgId && emoji) {
-        socket.emit("react_message", { id: activeMsgId, emoji });
-        applyReactionToMessage(activeMsgId, emoji);
+        const currentMy = (messageReactions.get(activeMsgId) || {}).me;
+        // একই ইমোজিতে আবার ক্লিক করলে রিঅ্যাকশন উঠে যাবে
+        const nextEmoji = currentMy === emoji ? null : emoji;
+        socket.emit("react_message", { id: activeMsgId, emoji: nextEmoji });
+        applyReactionToMessage(activeMsgId, nextEmoji, "me");
       }
       closeMsgContext();
     }
 
-    // আঙুল ঘুরিয়ে (Drag) রিঅ্যাকশন সিলেক্ট
+    // আঙুল ঘোরানো (বক্সের ৪৫px ওপরে-নিচে পর্যন্ত কাজ করবে, এর বাইরে গেলে সিলেক্ট হবে না)
     document.addEventListener("touchmove", (e) => {
       if (!isDraggingReact || !ctxOverlay.classList.contains("active")) return;
       const touch = e.touches[0];
-      const el = document.elementFromPoint(touch.clientX, touch.clientY);
+      const barRect = ctxReactionsBar.getBoundingClientRect();
+      const marginY = 45;
+      const inRangeY = touch.clientY >= (barRect.top - marginY) && touch.clientY <= (barRect.bottom + marginY);
+      const inRangeX = touch.clientX >= (barRect.left - 12) && touch.clientX <= (barRect.right + 12);
+
       ctxEmojis.forEach(em => em.classList.remove("hovered"));
-      if (el && el.classList.contains("ctx-emoji")) {
-        el.classList.add("hovered");
-        hoveredEmoji = el.dataset.emoji;
-      } else {
-        hoveredEmoji = null;
+      hoveredEmoji = null;
+
+      if (inRangeX && inRangeY) {
+        let closest = null;
+        let minDist = Infinity;
+        ctxEmojis.forEach(em => {
+          const r = em.getBoundingClientRect();
+          const d = Math.abs(touch.clientX - (r.left + r.width / 2));
+          if (d < minDist) { minDist = d; closest = em; }
+        });
+        if (closest) {
+          closest.classList.add("hovered");
+          hoveredEmoji = closest.dataset.emoji;
+        }
       }
     }, { passive: true });
+
 
     document.addEventListener("touchend", () => {
       clearTimeout(pressTimer);
