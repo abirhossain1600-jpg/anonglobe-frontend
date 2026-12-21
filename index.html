@@ -1504,10 +1504,15 @@
       statusBar.textContent = "Friend is currently busy.";
     });
 
-    socket.on("incoming_friend_request", ({ fromId }) => {
+        socket.on("incoming_friend_request", ({ fromId }) => {
       const saved = getFriends().find(f => f.id === fromId);
+      // যদি সে তোমার ফ্রেন্ড লিস্টে না থাকে, তবে রিকোয়েস্ট অটোমেটিক ইগনোর করবে
+      if (!saved) {
+        socket.emit("respond_friend_request", { fromId, accept: false });
+        return;
+      }
       pendingReqFromId = fromId;
-      pendingReqName = saved ? saved.nickname : "Your friend";
+      pendingReqName = saved.nickname;
       friendReqDesc.textContent = `${pendingReqName} wants to chat with you!`;
       friendReqModal.classList.add("active");
       playSound("message");
