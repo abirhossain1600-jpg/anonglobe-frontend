@@ -2273,6 +2273,7 @@
     const exitStayBtn = document.getElementById("exit-stay-btn");
     const exitOutBtn = document.getElementById("exit-out-btn");
 
+        let allowRealExit = false;
     history.pushState({ page: "home" }, "", window.location.href);
 
     function openExitModal(mode) {
@@ -2291,8 +2292,12 @@
     }
 
     window.addEventListener("popstate", () => {
-      if (chatScreen.classList.contains("active")) openExitModal("chat");
-      else openExitModal("home");
+      if (allowRealExit) return;
+      if (chatScreen.classList.contains("active")) {
+        openExitModal("chat");
+      } else {
+        openExitModal("home");
+      }
     });
 
     exitStayBtn.onclick = () => {
@@ -2319,9 +2324,11 @@
         gateScreen.classList.add("active");
         history.pushState({ page: "home" }, "", window.location.href);
       } else {
-        history.back();
+        allowRealExit = true;
+        history.go(-2);
       }
     };
+
   </script>
 </body>
 </html>
